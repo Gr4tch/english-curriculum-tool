@@ -827,18 +827,52 @@ st.markdown(
     }
 
     /* ── Horizontal Page Inspector Navigation ── */
+    div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"]) {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        flex-wrap: nowrap !important;
+        display: flex !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 0.35rem 0.25rem 0.75rem 0.25rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        scrollbar-width: thin !important;
+        scrollbar-color: #3b82f6 #f1f5f9 !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar {
+        height: 8px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-track {
+        background: #f1f5f9 !important;
+        border-radius: 6px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-thumb {
+        background: #cbd5e1 !important;
+        border-radius: 6px !important;
+        border: 1px solid #f1f5f9 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-thumb:hover {
+        background: #1e3a8a !important;
+    }
+
     .inspector-tile {
         border-radius: 8px;
-        padding: 0.5rem 0.6rem;
+        padding: 0.5rem 0.65rem;
         cursor: pointer;
         transition: all 0.18s ease;
         text-align: center;
-        height: 75px;
+        height: 76px;
+        width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.2rem;
     }
     .inspector-tile-active {
         border: 2.5px solid #1e3a8a !important;
@@ -855,8 +889,12 @@ st.markdown(
         transform: translateY(-2px);
     }
 
-    /* Invisible overlay button on inspector tiles */
+    /* Fixed-width inspector tile columns with invisible overlay button */
     div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]) {
+        flex: 0 0 158px !important;
+        min-width: 158px !important;
+        max-width: 158px !important;
+        width: 158px !important;
         position: relative !important;
         cursor: pointer !important;
     }
@@ -883,21 +921,18 @@ st.markdown(
         box-shadow: none !important;
     }
 
-    /* Arrow buttons in-line with inspector tiles */
+    /* Prev/Next controls bar for Page Inspector */
     div[class*="st-key-btn_prev_page"] div.stButton button,
     div[class*="st-key-btn_next_page"] div.stButton button {
-        height: 75px !important;
-        min-height: 75px !important;
-        max-height: 75px !important;
-        font-size: 1.3rem !important;
-        font-weight: 700 !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
         border-radius: 8px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
         background: #f1f5f9 !important;
         border: 1.5px solid #cbd5e1 !important;
         color: #1e293b !important;
+        white-space: nowrap !important;
     }
     div[class*="st-key-btn_prev_page"] div.stButton button:hover,
     div[class*="st-key-btn_next_page"] div.stButton button:hover {
@@ -2335,44 +2370,65 @@ elif st.session_state["nav_view"] == "packet_export":
     preview_idx = max(0, min(st.session_state["export_preview_idx"], insp_pages_count - 1))
 
     with st.expander(f"Complete Packet Page-by-Page Inspector ({insp_pages_count} Pages)", expanded=True):
-        # In-line navigation bar
-        nav_cols = st.columns([0.8] + [1.8] * insp_pages_count + [0.8])
-
-        # Left Arrow
-        with nav_cols[0]:
-            if st.button("←", key="btn_prev_page", disabled=(preview_idx == 0), use_container_width=True, help="Previous Page"):
-                st.session_state["export_preview_idx"] = preview_idx - 1
-                st.rerun()
-
-        # Page Tiles
+        # Build metadata labels for every page once
+        insp_tile_meta = []
         for i in range(insp_pages_count):
-            with nav_cols[i + 1]:
-                is_active = (i == preview_idx)
-                active_cls = "inspector-tile-active" if is_active else "inspector-tile-inactive"
-
-                if has_cover and i == 0:
-                    tile_title = "Cover Page"
-                    tile_sub = "Packet Cover"
-                else:
-                    p_idx = (i - 1) if has_cover else i
+            if has_cover and i == 0:
+                insp_tile_meta.append(("Cover Page", "Packet Cover"))
+            else:
+                p_idx = (i - 1) if has_cover else i
+                if p_idx < len(tray_pages):
                     p_data = tray_pages[p_idx]
                     s_code = p_data.get("section_meta", {}).get("section_code", "?")
                     s_strat = p_data.get("strategy_code", "")
                     tile_match = get_tile_by_code(s_strat)
                     tile_sub = tile_match["name"] if tile_match else s_strat.replace("_", " ").title()
-                    page_label_num = p_idx + 1
-                    tile_title = f"Page {page_label_num}: Sec {s_code}"
+                    insp_tile_meta.append((f"Page {p_idx + 1}: Sec {s_code}", tile_sub))
+                else:
+                    insp_tile_meta.append((f"Page {i + 1}", "Handout Page"))
+
+        # Top Pinned Navigation Bar (Always visible even on 20+ page packets)
+        insp_nav_c1, insp_nav_c2, insp_nav_c3 = st.columns([1.0, 3.2, 1.0])
+        with insp_nav_c1:
+            if st.button("← Previous", key="btn_prev_page", disabled=(preview_idx == 0), use_container_width=True, help="Previous Page"):
+                st.session_state["export_preview_idx"] = preview_idx - 1
+                st.rerun()
+        with insp_nav_c2:
+            def on_insp_jump_change():
+                st.session_state["export_preview_idx"] = st.session_state["insp_page_jump_select"]
+
+            st.session_state["insp_page_jump_select"] = preview_idx
+            st.selectbox(
+                "Jump to Page:",
+                options=list(range(insp_pages_count)),
+                format_func=lambda idx: f"{insp_tile_meta[idx][0]} — {insp_tile_meta[idx][1]} ({idx + 1}/{insp_pages_count})",
+                key="insp_page_jump_select",
+                on_change=on_insp_jump_change,
+                label_visibility="collapsed",
+            )
+        with insp_nav_c3:
+            if st.button("Next →", key="btn_next_page", disabled=(preview_idx == insp_pages_count - 1), use_container_width=True, help="Next Page"):
+                st.session_state["export_preview_idx"] = preview_idx + 1
+                st.rerun()
+
+        # Horizontally Scrollable Page Tiles Strip (Fixed 158px width per card)
+        tile_cols = st.columns(insp_pages_count)
+        for i in range(insp_pages_count):
+            with tile_cols[i]:
+                is_active = (i == preview_idx)
+                active_cls = "inspector-tile-active" if is_active else "inspector-tile-inactive"
+                tile_title, tile_sub = insp_tile_meta[i]
 
                 render_clean_html(
                     f"""
                     <div class="inspector-tile {active_cls}">
-                        <div style="font-size: 0.82rem; font-weight: 700; color: {'#1e3a8a' if is_active else '#0f172a'};">
+                        <div style="font-size: 0.80rem; font-weight: 700; color: {'#1e3a8a' if is_active else '#0f172a'}; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             {tile_title}
                         </div>
-                        <div style="font-size: 0.72rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">
+                        <div style="font-size: 0.71rem; color: #475569; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">
                             {tile_sub}
                         </div>
-                        <div style="font-size: 0.65rem; color: {'#2563eb' if is_active else '#94a3b8'}; font-weight: 600; margin-top: 2px;">
+                        <div style="font-size: 0.65rem; color: {'#2563eb' if is_active else '#94a3b8'}; font-weight: 600; margin-top: 3px; white-space: nowrap;">
                             {'Viewing' if is_active else 'Click to View'}
                         </div>
                     </div>
@@ -2381,12 +2437,6 @@ elif st.session_state["nav_view"] == "packet_export":
                 if st.button(f"View Page {i+1}", key=f"btn_insp_page_{i}", use_container_width=True):
                     st.session_state["export_preview_idx"] = i
                     st.rerun()
-
-        # Right Arrow
-        with nav_cols[-1]:
-            if st.button("→", key="btn_next_page", disabled=(preview_idx == insp_pages_count - 1), use_container_width=True, help="Next Page"):
-                st.session_state["export_preview_idx"] = preview_idx + 1
-                st.rerun()
 
         st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
