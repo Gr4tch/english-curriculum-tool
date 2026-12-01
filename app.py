@@ -1227,6 +1227,46 @@ def _render_packet_strategy_gallery(
                     st.rerun()
 
 
+_LANG_WIDGET_KEYS = (
+    "home_lang_toggle",
+    "packet_lang_toggle",
+    "cfg_lang_radio",
+    "export_lang_toggle",
+    "gal_lang_toggle",
+)
+
+
+def _sync_handout_language(source_key: str) -> None:
+    """Sync handout_language and all mounted language radio keys from a changed selector."""
+    val = st.session_state.get(source_key)
+    if val not in ("English", "Español"):
+        return
+    st.session_state["handout_language"] = "es" if val == "Español" else "en"
+    st.session_state.pop("cached_modular_result", None)
+    for k in _LANG_WIDGET_KEYS:
+        if k != source_key and k in st.session_state:
+            st.session_state[k] = val
+    for k in list(st.session_state.keys()):
+        if k != source_key and k.startswith("modal_lang_toggle_"):
+            st.session_state[k] = val
+
+
+def render_language_radio(label: str, key: str, label_visibility: str = "collapsed") -> None:
+    """Render a synchronized English/Español radio selector backed by handout_language."""
+    expected_label = "Español" if st.session_state.get("handout_language") == "es" else "English"
+    if st.session_state.get(key) != expected_label:
+        st.session_state[key] = expected_label
+    st.radio(
+        label,
+        options=["English", "Español"],
+        horizontal=True,
+        key=key,
+        on_change=_sync_handout_language,
+        args=(key,),
+        label_visibility=label_visibility,
+    )
+
+
 @st.dialog("Full-Size Page Preview", width="large")
 def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
     """Renders a responsive, full-size modal dialog for inspecting an individual page from the Dynamic Page Tray."""
@@ -1252,20 +1292,7 @@ def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
             """
         )
     with m_hdr2:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
-        modal_lang = st.radio(
-            "Language",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key=f"modal_lang_toggle_{page_num}",
-            label_visibility="collapsed",
-        )
-        target_modal_lang = "es" if modal_lang == "Español" else "en"
-        if target_modal_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_modal_lang
-            st.session_state.pop("cached_modular_result", None)
-            st.rerun()
+        render_language_radio("Language", key=f"modal_lang_toggle_{page_num}", label_visibility="collapsed")
 
     try:
         handout = build_standalone_strategy_handout(
@@ -1512,21 +1539,8 @@ if st.session_state["nav_view"] == "home":
             """
         )
     with tc_lang:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
         st.markdown("<div style='font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 2px;'>Language</div>", unsafe_allow_html=True)
-        sel_lang = st.radio(
-            "Handout Language",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key="home_lang_toggle",
-            label_visibility="collapsed",
-        )
-        target_lang = "es" if sel_lang == "Español" else "en"
-        if target_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_lang
-            st.session_state.pop("cached_modular_result", None)
-            st.rerun()
+        render_language_radio("Handout Language", key="home_lang_toggle", label_visibility="collapsed")
     with tc_out:
         if st.button("Log Out", key="top_logout_btn", use_container_width=True):
             st.session_state["authenticated"] = False
@@ -1632,21 +1646,8 @@ elif st.session_state["nav_view"] == "packet":
             """
         )
     with b_col_lang:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
         st.markdown("<div style='font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 2px;'>Language</div>", unsafe_allow_html=True)
-        sel_pkt_lang = st.radio(
-            "Handout Language",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key="packet_lang_toggle",
-            label_visibility="collapsed",
-        )
-        target_pkt_lang = "es" if sel_pkt_lang == "Español" else "en"
-        if target_pkt_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_pkt_lang
-            st.session_state.pop("cached_modular_result", None)
-            st.rerun()
+        render_language_radio("Handout Language", key="packet_lang_toggle", label_visibility="collapsed")
     with b_col3:
         with st.popover("Context", use_container_width=True):
             st.markdown(f"**Curriculum Unit:** {display_unit}")
@@ -1781,19 +1782,7 @@ elif st.session_state["nav_view"] == "packet":
             key="packet_mode_radio",
         )
     with sc_c3:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
-        cfg_lang = st.radio(
-            "Handout Language:",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key="cfg_lang_radio",
-        )
-        target_cfg_lang = "es" if cfg_lang == "Español" else "en"
-        if target_cfg_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_cfg_lang
-            st.session_state.pop("cached_modular_result", None)
-            st.rerun()
+        render_language_radio("Handout Language:", key="cfg_lang_radio", label_visibility="visible")
 
     def on_click_preset_2page():
         _clear_editor_widget_states()
@@ -2294,20 +2283,7 @@ elif st.session_state["nav_view"] == "packet_export":
             """
         )
     with b_col_lang:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
-        sel_exp_lang = st.radio(
-            "Handout Language",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key="export_lang_toggle",
-            label_visibility="collapsed",
-        )
-        target_exp_lang = "es" if sel_exp_lang == "Español" else "en"
-        if target_exp_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_exp_lang
-            st.session_state.pop("cached_modular_result", None)
-            st.rerun()
+        render_language_radio("Handout Language", key="export_lang_toggle", label_visibility="collapsed")
     with b_col3:
         with st.popover("Context"):
             st.markdown(f"**Curriculum Unit:** {display_unit}")
@@ -2726,20 +2702,8 @@ elif st.session_state["nav_view"] == "gallery":
             gal_selected_secs = [gal_selected_sec]
 
     with nav_lang:
-        cur_lang_idx = 1 if st.session_state.get("handout_language") == "es" else 0
         st.markdown("<div style='font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 2px;'>Language</div>", unsafe_allow_html=True)
-        sel_gal_lang = st.radio(
-            "Handout Language",
-            options=["English", "Español"],
-            index=cur_lang_idx,
-            horizontal=True,
-            key="gal_lang_toggle",
-            label_visibility="collapsed",
-        )
-        target_gal_lang = "es" if sel_gal_lang == "Español" else "en"
-        if target_gal_lang != st.session_state.get("handout_language"):
-            st.session_state["handout_language"] = target_gal_lang
-            st.rerun()
+        render_language_radio("Handout Language", key="gal_lang_toggle", label_visibility="collapsed")
 
     with nav_c4:
         with st.popover("Context", use_container_width=True):
