@@ -1381,7 +1381,9 @@ if st.session_state["nav_view"] == "home":
         cur_ch_idx = sorted_chapter_nums.index(cur_ch) if cur_ch in sorted_chapter_nums else 0
 
         def on_ch_change():
-            st.session_state["selected_ch_num"] = st.session_state["top_ch_select"]
+            val = st.session_state.get("top_ch_select")
+            if val is not None:
+                st.session_state["selected_ch_num"] = val
 
         st.selectbox(
             "Current Textbook Chapter:",
@@ -1576,15 +1578,20 @@ elif st.session_state["nav_view"] == "packet":
         else:
             st.session_state["tray_pages"] = []
 
-    if "active_tray_idx" not in st.session_state:
-        st.session_state["active_tray_idx"] = 0
     if "include_cover_toggle" not in st.session_state:
         st.session_state["include_cover_toggle"] = False
 
-    tray_pages = st.session_state["tray_pages"]
-    if st.session_state["active_tray_idx"] >= len(tray_pages):
-        st.session_state["active_tray_idx"] = max(0, len(tray_pages) - 1)
-    active_idx = st.session_state["active_tray_idx"]
+    tray_pages = st.session_state.get("tray_pages") or []
+    st.session_state["tray_pages"] = tray_pages
+    raw_tray_idx = st.session_state.get("active_tray_idx", 0)
+    if not isinstance(raw_tray_idx, int) or raw_tray_idx < 0:
+        raw_tray_idx = 0
+    if tray_pages and raw_tray_idx >= len(tray_pages):
+        raw_tray_idx = len(tray_pages) - 1
+    elif not tray_pages:
+        raw_tray_idx = 0
+    st.session_state["active_tray_idx"] = raw_tray_idx
+    active_idx = raw_tray_idx
 
     # ── Step 1: Packet Scope & Mode Presets ──
     st.markdown("#### Step 1: Packet Scope & Mode Presets")
@@ -1872,12 +1879,14 @@ elif st.session_state["nav_view"] == "packet":
                     st.rerun()
             with jp_sel:
                 def on_tray_jump_change():
-                    st.session_state["active_tray_idx"] = st.session_state["tray_jump_selector"]
+                    val = st.session_state.get("tray_jump_selector")
+                    if isinstance(val, int) and 0 <= val < len(st.session_state.get("tray_pages", [])):
+                        st.session_state["active_tray_idx"] = val
 
+                st.session_state["tray_jump_selector"] = active_idx
                 st.selectbox(
                     "Quick Jump:",
                     options=list(range(total_pages)),
-                    index=active_idx,
                     format_func=lambda idx: f"Page {idx+1}: Sec {tray_pages[idx]['section_meta'].get('section_code', '?')} ({tray_pages[idx].get('strategy_code', '').replace('_', ' ').title()[:16]})",
                     key="tray_jump_selector",
                     on_change=on_tray_jump_change,
@@ -2365,9 +2374,11 @@ elif st.session_state["nav_view"] == "packet_export":
     # Horizontal Page Inspector Expander
     st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
     insp_pages_count = len(student_pages_md)
-    if "export_preview_idx" not in st.session_state:
-        st.session_state["export_preview_idx"] = 0
-    preview_idx = max(0, min(st.session_state["export_preview_idx"], insp_pages_count - 1))
+    raw_prev_idx = st.session_state.get("export_preview_idx", 0)
+    if not isinstance(raw_prev_idx, int) or raw_prev_idx < 0:
+        raw_prev_idx = 0
+    preview_idx = min(raw_prev_idx, max(0, insp_pages_count - 1))
+    st.session_state["export_preview_idx"] = preview_idx
 
     with st.expander(f"Complete Packet Page-by-Page Inspector ({insp_pages_count} Pages)", expanded=True):
         # Build metadata labels for every page once
@@ -2395,7 +2406,9 @@ elif st.session_state["nav_view"] == "packet_export":
                 st.rerun()
         with insp_nav_c2:
             def on_insp_jump_change():
-                st.session_state["export_preview_idx"] = st.session_state["insp_page_jump_select"]
+                val = st.session_state.get("insp_page_jump_select")
+                if isinstance(val, int) and 0 <= val < insp_pages_count:
+                    st.session_state["export_preview_idx"] = val
 
             st.session_state["insp_page_jump_select"] = preview_idx
             st.selectbox(
@@ -2485,7 +2498,9 @@ elif st.session_state["nav_view"] == "gallery":
 
     with nav_c2:
         def on_gal_ch_change():
-            st.session_state["selected_ch_num"] = st.session_state["gal_select_ch"]
+            val = st.session_state.get("gal_select_ch")
+            if val is not None:
+                st.session_state["selected_ch_num"] = val
 
         cur_ch = st.session_state["selected_ch_num"]
         cur_ch_idx = sorted_chapter_nums.index(cur_ch) if cur_ch in sorted_chapter_nums else 0
