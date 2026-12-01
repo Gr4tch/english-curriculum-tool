@@ -1135,8 +1135,8 @@ def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
             markdown_text=raw_md,
             is_scaffolded=is_scaf,
             lang=st.session_state.get("handout_language", "en"),
-            selected_paragraphs=active_page.get("selected_paragraphs"),
-            cloze_density=active_page.get("cloze_density", "standard"),
+            selected_paragraphs=p_cfg.get("selected_paragraphs"),
+            cloze_density=p_cfg.get("cloze_density", "standard"),
         )
     except TypeError:
         importlib.reload(src.packet_builder)
@@ -1147,8 +1147,8 @@ def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
             markdown_text=raw_md,
             is_scaffolded=is_scaf,
             lang=st.session_state.get("handout_language", "en"),
-            selected_paragraphs=active_page.get("selected_paragraphs"),
-            cloze_density=active_page.get("cloze_density", "standard"),
+            selected_paragraphs=p_cfg.get("selected_paragraphs"),
+            cloze_density=p_cfg.get("cloze_density", "standard"),
         )
 
     std_md = handout["student_scaffolded_md" if is_scaf else "student_standard_md"]
@@ -1858,6 +1858,7 @@ elif st.session_state["nav_view"] == "packet":
 
     # Render horizontal sequence of live preview tiles
     tray_cols = st.columns(total_pages + 1 if total_pages > 0 else 1)
+    preview_modal_target = None
 
     for i, p in enumerate(tray_pages):
         with tray_cols[i]:
@@ -1908,7 +1909,7 @@ elif st.session_state["nav_view"] == "packet":
                     st.session_state["active_tray_idx"] = i
                     st.rerun()
                 else:
-                    show_page_preview_modal(p, i + 1)
+                    preview_modal_target = (p, i + 1)
 
             # 2. Delete 'X' button on the tile (only if total_pages > 1)
             if len(tray_pages) > 1:
@@ -2140,6 +2141,9 @@ elif st.session_state["nav_view"] == "packet":
             st.session_state["nav_view"] = "packet_export"
             st.session_state["export_preview_idx"] = 0
             st.rerun()
+
+    if preview_modal_target is not None:
+        show_page_preview_modal(*preview_modal_target)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
