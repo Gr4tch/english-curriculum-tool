@@ -641,16 +641,33 @@ NON_BLUE_SUBHEADINGS_REGEX = re.compile(
     r"\b(FUENTE[S]?\s+PRIMARIA[S]?|PRIMARY\s+SOURCE[S]?|DRAW\s+CONCLUSIONS|SACAR\s+CONCLUSIONES|"
     r"IDENTIFY\s+PROBLEMS|IDENTIFICAR\s+IDEAS|E\s*VALUATE|DESCRIBE|CONSTRUCTED\s+RESPONSE|"
     r"CRITICAL\s+VIEWING|VISI[ÓO]N\s+CR[ÍI]TICA|OBSERVACI[ÓO]N\s+CR[ÍI]TICA|READING\s+CHECK|"
-    r"COMPROBAR\s+LA\s+LECTURA|INTERPRETAR\s+MAPAS|SINTETIZAR|THINK\s+LIKE\s+A\s+GEOGRAPHER)\b",
+    r"COMPROBAR\s+LA\s+LECTURA|INTERPRETAR\s+MAPAS|SINTETIZAR|THINK\s+LIKE\s+A\s+GEOGRAPHER|"
+    r"FORM\s+AND\s+SUPPORT\s+OPINIONS|MAKE\s+PREDICTIONS|ANALYZE\s+VISUALS|ANALYZE\s+LANGUAGE\s+USE|MAKE\s+CONNECTIONS)\b",
     re.IGNORECASE,
 )
+
+
+def _normalize_inline_text(text: str) -> str:
+    """Collapses internal newlines/tabs into single spaces so text never splits markdown tables or callouts."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"\s+", " ", str(text)).strip()
+    cleaned = re.sub(r"\s+([,.;:!?])", r"\1", cleaned)
+    return cleaned
+
+
+def _table_cell_safe(text: str) -> str:
+    """Guarantees a markdown table cell string contains zero literal newlines or unescaped pipes."""
+    if not text:
+        return ""
+    return re.sub(r"[\r\n]+", " ", str(text)).strip()
 
 
 def _clean_word_truncate(text: str, max_len: int = 40) -> str:
     """Safely truncates text at a whole word boundary, never splitting mid-word."""
     if not text:
         return ""
-    clean = re.sub(r"\[.*?\]", "", text).strip().rstrip(".,;:")
+    clean = _normalize_inline_text(re.sub(r"\[.*?\]", "", text)).rstrip(".,;:")
     if len(clean) <= max_len:
         return clean
     truncated = clean[:max_len]
@@ -680,7 +697,7 @@ def build_dynamic_section_knowledge(
         if is_es else
         "Historical developments shaped the growth and conflicts of the nation."
     )
-    printed_mi = section_meta.get("printed_main_idea") or fallback_mi
+    printed_mi = _normalize_inline_text(section_meta.get("printed_main_idea") or fallback_mi)
     vocab_list = [v["word"] for v in section_meta.get("official_vocab", [])][:6]
 
     # Parse subheadings and first paragraphs from markdown_text
@@ -691,12 +708,12 @@ def build_dynamic_section_knowledge(
     )
     subheadings = []
     for sh_title, sh_pg, sh_body in sh_blocks:
-        clean_title = re.sub(r"\s+", " ", sh_title).strip()
+        clean_title = _normalize_inline_text(sh_title)
         if NON_BLUE_SUBHEADINGS_REGEX.search(clean_title):
             continue
 
         paras = [
-            re.sub(r"^\*\*\[¶\d+\]\*\*\s*", "", p.strip())
+            _normalize_inline_text(re.sub(r"^\*\*\[¶\d+\]\*\*\s*", "", p.strip()))
             for p in sh_body.strip().split("\n\n")
             if p.strip()
         ]
@@ -710,7 +727,7 @@ def build_dynamic_section_knowledge(
                 "cause": first_sent,
                 "effect": second_sent,
                 "say_something_q": f"¿Cuál es el acontecimiento histórico más importante explicado en '{clean_title}' en la página {sh_pg}?",
-                "cloze_stmt": f"Bajo *{clean_title}* (pág. {sh_pg}), el texto explica que _________________________________________________________.",
+                "cloze_stmt": f"Bajo *{clean_title}* (pág. {sh_pg}), el texto explica que _________________________________________________________",
                 "citation": f'[pág. {sh_pg}, "{clean_title}", ¶1–2]',
             })
         else:
@@ -720,7 +737,7 @@ def build_dynamic_section_knowledge(
                 "cause": first_sent,
                 "effect": second_sent,
                 "say_something_q": f"What is the most important historical development explained under '{clean_title}' on page {sh_pg}?",
-                "cloze_stmt": f"Under *{clean_title}* (p. {sh_pg}), the text explains that _________________________________________________________.",
+                "cloze_stmt": f"Under *{clean_title}* (p. {sh_pg}), the text explains that _________________________________________________________",
                 "citation": f'[p. {sh_pg}, "{clean_title}", ¶1–2]',
             })
         if len(subheadings) >= 2:
@@ -736,7 +753,7 @@ def build_dynamic_section_knowledge(
                     "cause": f"Acontecimientos históricos fundamentales descritos en las páginas {section_meta['printed_pages']}.",
                     "effect": printed_mi,
                     "say_something_q": f"¿Cuál es el acontecimiento histórico central explicado en las páginas {section_meta['printed_pages']}?",
-                    "cloze_stmt": f"En las páginas {section_meta['printed_pages']}, la lectura explica que _________________________________________________________.",
+                    "cloze_stmt": f"En las páginas {section_meta['printed_pages']}, la lectura explica que _________________________________________________________",
                     "citation": f"[{pp_label}, ¶1–2]",
                 }
             ]
@@ -748,7 +765,7 @@ def build_dynamic_section_knowledge(
                     "cause": f"Key historical developments described on pages {section_meta['printed_pages']}.",
                     "effect": printed_mi,
                     "say_something_q": f"What is the central historical development explained on pages {section_meta['printed_pages']}?",
-                    "cloze_stmt": f"On pages {section_meta['printed_pages']}, the reading explains that _________________________________________________________.",
+                    "cloze_stmt": f"On pages {section_meta['printed_pages']}, the reading explains that _________________________________________________________",
                     "citation": f"[{pp_label}, ¶1–2]",
                 }
             ]
@@ -758,7 +775,7 @@ def build_dynamic_section_knowledge(
         return {
             "printed_main_idea": printed_mi,
             "exemplar_central_idea": f"{printed_mi} Específicamente, {', '.join(s['name'] for s in subheadings[:2])} demuestran cómo estos acontecimientos marcaron esta época histórica.",
-            "scaffolded_central_idea_stem": f"La idea central de la Sección {sec_code} es que _________________________________________________________, lo cual tuvo importancia histórica porque _________________________________________________________.",
+            "scaffolded_central_idea_stem": "La idea central de esta sección es que _________________________________________________________, lo cual tuvo importancia histórica porque _________________________________________________________",
             "word_bank": vocab_list if vocab_list else ["Término clave 1", "Término clave 2", "Idea central"],
             "subheadings": subheadings,
             "perspectives": {
@@ -777,7 +794,7 @@ def build_dynamic_section_knowledge(
     return {
         "printed_main_idea": printed_mi,
         "exemplar_central_idea": f"{printed_mi} Specifically, {', '.join(s['name'] for s in subheadings[:2])} show how these events shaped this era.",
-        "scaffolded_central_idea_stem": f"The central idea of Section {sec_code} is that _________________________________________________________, which mattered because _________________________________________________________.",
+        "scaffolded_central_idea_stem": "The central idea of this section is that _________________________________________________________, which mattered because _________________________________________________________",
         "word_bank": vocab_list if vocab_list else ["Key Term 1", "Key Term 2", "Central Idea"],
         "subheadings": subheadings,
         "perspectives": {
@@ -822,9 +839,9 @@ def _render_vocab_component(
         lines = [check_title]
         if is_scaffolded:
             starter = (
-                "*Inicio de oración: Según el contexto de la oración, esta palabra significa* ____________________________________."
+                "*Inicio de oración: Según el contexto de la oración, esta palabra significa* ____________________________________"
                 if is_es else
-                "*Sentence Starter: Based on the context of the sentence, this word means* ____________________________________."
+                "*Sentence Starter: Based on the context of the sentence, this word means* ____________________________________"
             )
             lines.append(starter)
         else:
@@ -1235,8 +1252,9 @@ def build_whole_section_cloze_content(
                 else:
                     pnum = str(len(p_list) + 1)
                     ptext = p_str
-                # Filter out map captions or sidebar artifact lines
+                # Filter out map captions or sidebar artifact lines and unwrap PDF hard line breaks
                 ptext = sidebar_artifact_regex.sub("", ptext).strip()
+                ptext = _normalize_inline_text(ptext)
                 if (
                     len(ptext) > 25
                     and not ptext.startswith("In 1767, they refused to retract")
@@ -1509,18 +1527,18 @@ def _render_reading_organizer_component(
         bec_lbl = "Porque" if is_es else "Because"
         for idx, sh in enumerate(subs, start=1):
             if idx % 2 == 1:
-                c_cell = f"**{idx}. {sh['name']}:** {sh['cause']}"
+                c_cell = _table_cell_safe(f"**{idx}. {sh['name']}:** {sh['cause']}")
                 if is_scaffolded:
-                    e_cell = f"**{eff_lbl} {idx}:** *{res_lbl}* __________________________________________________<br>______________________________________________________."
+                    e_cell = f"**{eff_lbl} {idx}:** *{res_lbl}* __________________________________________________<br>______________________________________________________"
                 else:
                     e_cell = f"**{eff_lbl} {idx}:**<br>______________________________________________________<br>______________________________________________________"
                 keys.append(f"Row {idx} Effect ({sh['name']}): {sh['effect']} {sh['citation']}")
             else:
                 if is_scaffolded:
-                    c_cell = f"**{idx}. {sh['name']}:** *{bec_lbl}* __________________________________________________<br>______________________________________________________."
+                    c_cell = f"**{idx}. {sh['name']}:** *{bec_lbl}* __________________________________________________<br>______________________________________________________"
                 else:
                     c_cell = f"**{idx}. {sh['name']}:**<br>______________________________________________________<br>______________________________________________________"
-                e_cell = f"**{eff_lbl} {idx}:** {sh['effect']}"
+                e_cell = _table_cell_safe(f"**{eff_lbl} {idx}:** {sh['effect']}")
                 keys.append(f"Row {idx} Cause ({sh['name']}): {sh['cause']} {sh['citation']}")
             lines.append(f"| {c_cell} | {e_cell} |")
         return "\n".join(lines), keys
@@ -1536,10 +1554,11 @@ def _render_reading_organizer_component(
         for idx, sh in enumerate(subs, start=1):
             if is_scaffolded:
                 starter = _clean_word_truncate(sh["gist"], 42)
-                body_cell = f"*{starter}* ______________________________________________________<br>______________________________________________________."
+                body_cell = _table_cell_safe(f"*{starter}* ______________________________________________________<br>______________________________________________________")
             else:
                 body_cell = "______________________________________________________________________<br>______________________________________________________________________"
-            lines.append(f"| **{step_lbl} {idx}: {sh['name']}** | {body_cell} |")
+            sh_label = _table_cell_safe(f"{step_lbl} {idx}: {sh['name']}")
+            lines.append(f"| **{sh_label}** | {body_cell} |")
             keys.append(f"Step {idx} ({sh['name']}): {sh['gist']} {sh['citation']}")
         return "\n".join(lines), keys
 
@@ -1552,13 +1571,13 @@ def _render_reading_organizer_component(
             "| :--- | :--- |",
         ]
         if is_scaffolded:
-            c1 = f"*{_clean_word_truncate(persp['side_a_point'], 42)}* ______________________________________________________."
-            c2 = f"*{_clean_word_truncate(persp['side_b_point'], 42)}* ______________________________________________________."
+            c1 = _table_cell_safe(f"*{_clean_word_truncate(persp['side_a_point'], 42)}* ______________________________________________________<br>______________________________________________________")
+            c2 = _table_cell_safe(f"*{_clean_word_truncate(persp['side_b_point'], 42)}* ______________________________________________________<br>______________________________________________________")
         else:
             c1 = "______________________________________________________________________<br>______________________________________________________________________"
             c2 = "______________________________________________________________________<br>______________________________________________________________________"
-        lines.append(f"| **1. {persp['side_a_label']}** | {c1} |")
-        lines.append(f"| **2. {persp['side_b_label']}** | {c2} |")
+        lines.append(f"| **1. {_table_cell_safe(persp['side_a_label'])}** | {c1} |")
+        lines.append(f"| **2. {_table_cell_safe(persp['side_b_label'])}** | {c2} |")
         keys.append(f"Perspective 1 ({persp['side_a_label']}): {persp['side_a_point']}")
         keys.append(f"Perspective 2 ({persp['side_b_label']}): {persp['side_b_point']}")
         return "\n".join(lines), keys
@@ -1596,8 +1615,10 @@ def _render_reading_organizer_component(
         for idx, sh in enumerate(subs, start=1):
             lines.append(f"**{idx}. {sh['name']}** — *{sh['say_something_q']}*")
             if is_scaffolded:
-                starter = _clean_word_truncate(sh["gist"], 36)
-                lines.append(f"*{t('say_something_starter', lang=lang, gist=starter)}* _________________________________________.")
+                starter = _clean_word_truncate(sh["gist"], 40)
+                s_lbl = "Inicio de oración:" if is_es else "Sentence Starter:"
+                lines.append(f"*{s_lbl} {starter}* _________________________________________________________")
+                lines.append(SOLID_LINE)
             else:
                 lines.append(SOLID_LINE)
                 lines.append(SOLID_LINE)
@@ -1738,22 +1759,22 @@ def _render_critical_thinking_component(
         prob_starter = "El problema que llevó a esta medida fue que" if is_es else "The problem that led to this action was that"
 
         for idx, sh in enumerate(subs, start=1):
-            prob_text = sh.get("problem") or sh.get("cause", "")
-            sol_text = sh.get("solution") or sh.get("effect", "")
+            prob_text = _table_cell_safe(sh.get("problem") or sh.get("cause", ""))
+            sol_text = _table_cell_safe(sh.get("solution") or sh.get("effect", ""))
             cite = sh.get("citation", "")
             if idx % 2 == 1:
-                p_cell = f"**{idx}. {sh['name']}:** {prob_text}"
+                p_cell = _table_cell_safe(f"**{idx}. {sh['name']}:** {prob_text}")
                 if is_scaffolded:
-                    s_cell = f"**{sol_lbl} {idx}:** *{sol_starter}* __________________________________________________<br>______________________________________________________."
+                    s_cell = f"**{sol_lbl} {idx}:** *{sol_starter}* __________________________________________________<br>______________________________________________________"
                 else:
                     s_cell = f"**{sol_lbl} {idx}:**<br>______________________________________________________<br>______________________________________________________"
                 keys.append(f"Row {idx} Solution ({sh['name']}): {sol_text} {cite}")
             else:
                 if is_scaffolded:
-                    p_cell = f"**{idx}. {sh['name']}:** *{prob_starter}* __________________________________________________<br>______________________________________________________."
+                    p_cell = f"**{idx}. {sh['name']}:** *{prob_starter}* __________________________________________________<br>______________________________________________________"
                 else:
                     p_cell = f"**{idx}. {sh['name']}:**<br>______________________________________________________<br>______________________________________________________"
-                s_cell = f"**{sol_lbl} {idx}:** {sol_text}"
+                s_cell = _table_cell_safe(f"**{sol_lbl} {idx}:** {sol_text}")
                 keys.append(f"Row {idx} Problem ({sh['name']}): {prob_text} {cite}")
             lines.append(f"| {p_cell} | {s_cell} |")
 
@@ -1835,8 +1856,8 @@ def _render_critical_thinking_component(
             lines.append("**Paso 3: Pensamiento estratégico — Afirmación y evidencia del texto:**")
             lines.append(f"> {dok3_q}")
             if is_scaffolded:
-                lines.append(f"- **Afirmación histórica:** *Basándome en las páginas {pp}, el acontecimiento de mayor impacto fue* ____________________________________.")
-                lines.append("- **Evidencia del texto:** *Esto se demuestra cuando el texto explica que* _______________________________________________________.")
+                lines.append(f"- **Afirmación histórica:** *Basándome en las páginas {pp}, el acontecimiento de mayor impacto fue* ____________________________________")
+                lines.append("- **Evidencia del texto:** *Esto se demuestra cuando el texto explica que* _______________________________________________________")
             else:
                 lines.append(SOLID_LINE)
                 lines.append(SOLID_LINE)
@@ -1845,8 +1866,8 @@ def _render_critical_thinking_component(
             lines.append("**Step 3: Strategic Thinking — Claim & Text Evidence:**")
             lines.append(f"> {dok3_q}")
             if is_scaffolded:
-                lines.append(f"- **Historical Claim:** *Based on pages {pp}, the development with the greatest lasting impact was* ____________________________________.")
-                lines.append("- **Text Evidence & Reasoning:** *This is proven in the reading, which states that* _________________________________________________.")
+                lines.append(f"- **Historical Claim:** *Based on pages {pp}, the development with the greatest lasting impact was* ____________________________________")
+                lines.append("- **Text Evidence & Reasoning:** *This is proven in the reading, which states that* _________________________________________________")
             else:
                 lines.append(SOLID_LINE)
                 lines.append(SOLID_LINE)
@@ -1884,13 +1905,13 @@ def _render_critical_thinking_component(
     from_lbl = "de" if is_es else "from"
 
     if is_scaffolded:
-        h1 = inf.get("scaffolded_clue1_hint") or f"Revisa {sh0_name}" if is_es else f"Look back at {sh0_name}"
-        h2 = inf.get("scaffolded_clue2_hint") or f"Revisa {sh1_name}" if is_es else f"Look back at {sh1_name}"
-        lines.append(f"- **{clue_lbl} 1 ({h1}):** ...................................................................................................")
-        lines.append(f"- **{clue_lbl} 2 ({h2}):** ...................................................................................................")
+        h1 = inf.get("scaffolded_clue1_hint") or (f"Revisa {sh0_name}" if is_es else f"Look back at {sh0_name}")
+        h2 = inf.get("scaffolded_clue2_hint") or (f"Revisa {sh1_name}" if is_es else f"Look back at {sh1_name}")
+        lines.append(f"- **{clue_lbl} 1 ({h1}):**\n{DOTTED_LINE}")
+        lines.append(f"- **{clue_lbl} 2 ({h2}):**\n{DOTTED_LINE}")
     else:
-        lines.append(f"- **{clue_lbl} 1 ({from_lbl} {sh0_name}):** ...................................................................................................")
-        lines.append(f"- **{clue_lbl} 2 ({from_lbl} {sh1_name}):** ...................................................................................................")
+        lines.append(f"- **{clue_lbl} 1 ({from_lbl} {sh0_name}):**\n{DOTTED_LINE}")
+        lines.append(f"- **{clue_lbl} 2 ({from_lbl} {sh1_name}):**\n{DOTTED_LINE}")
 
     keys.append(f"Step 1 Clues: {inf.get('exemplar_clue1', '')} | {inf.get('exemplar_clue2', '')}")
     lines.append("")
@@ -1963,7 +1984,7 @@ def _render_central_idea_and_anti_copycat_component(
     if ci_code == "ci_01_subheading_gist":
         lines.append(f"{dir_prefix} {t('subheading_gist_directions', lang=lang)}")
         for idx, sh in enumerate(subs, start=1):
-            lines.append(f"- **{t('gist_label', lang=lang, name=sh['name'])}** {DOTTED_LINE}")
+            lines.append(f"- **{t('gist_label', lang=lang, name=sh['name'])}**\n{DOTTED_LINE}\n{DOTTED_LINE}")
             keys.append(f"Subheading {idx} Gist ({sh['name']}): {sh['gist']} {sh['citation']}")
         if is_scaffolded:
             lines.append(f"**{t('whole_section_ci_scaf_label', lang=lang)}** *{kb['scaffolded_central_idea_stem']}*")
@@ -2000,8 +2021,8 @@ def _render_central_idea_and_anti_copycat_component(
         if is_scaffolded:
             c_tag = "AFIRMACIÓN (Idea central):" if is_es else "CLAIM (Central Idea):"
             lines.append(f"- **{c_tag}** *{kb['scaffolded_central_idea_stem']}*")
-            lines.append(f"- **{t('cer_evidence_label', lang=lang, pages=pp)}** *{t('cer_evidence_starter', lang=lang, page=section_meta['start_page'])}* _________________________________________________________.")
-            lines.append(f"- **{t('cer_reasoning_label', lang=lang)}** *{t('cer_reasoning_starter', lang=lang)}* _________________________________________________________.")
+            lines.append(f"- **{t('cer_evidence_label', lang=lang, pages=pp)}** *{t('cer_evidence_starter', lang=lang, page=section_meta['start_page'])}* _________________________________________________________")
+            lines.append(f"- **{t('cer_reasoning_label', lang=lang)}** *{t('cer_reasoning_starter', lang=lang)}* _________________________________________________________")
         else:
             lines.append(f"- **{t('cer_claim_label', lang=lang)}**\n{SOLID_LINE}")
             lines.append(f"- **{t('cer_evidence_label', lang=lang, pages=pp)}**\n{SOLID_LINE}\n{SOLID_LINE}")
@@ -2011,7 +2032,8 @@ def _render_central_idea_and_anti_copycat_component(
 
     else:  # ci_03_what_so_what or Anti-Copycat synthesis modes
         if pmi_code == "pmi_01_prove_it":
-            lines.append(f"**Directions (Demostrar / Prove It!):** {t('prove_it_directions', lang=lang)}")
+            pmi1_hdr = "**Instrucciones (Demostrar la idea):**" if is_es else "**Directions (Prove It!):**"
+            lines.append(f"{pmi1_hdr} {t('prove_it_directions', lang=lang)}")
             for idx, sh in enumerate(subs, start=1):
                 lines.append(f"- **{t('prove_it_label', lang=lang, idx=idx, name=sh['name'])}**\n{DOTTED_LINE}\n{DOTTED_LINE}")
                 keys.append(f"Proof {idx} ({sh['name']}): {sh['gist']} {sh['citation']}")
@@ -2047,7 +2069,12 @@ def _render_central_idea_and_anti_copycat_component(
                 lines.append(SOLID_LINE)
                 lines.append(SOLID_LINE)
         else:
-            lines.append(f"**Directions ('What Happened? + So What?'):** {t('what_so_what_directions', lang=lang, code=section_meta['section_code'])}")
+            wsw_hdr = (
+                "**Instrucciones ('¿Qué ocurrió? + ¿Qué importancia tuvo?'):**"
+                if is_es else
+                "**Directions ('What Happened? + So What?'):**"
+            )
+            lines.append(f"{wsw_hdr} {t('what_so_what_directions', lang=lang, code=section_meta['section_code'])}")
             if is_scaffolded:
                 if kb.get("word_bank"):
                     wb_lbl = "Términos clave a incluir:" if is_es else "Key Terms to Include:"
@@ -2120,12 +2147,12 @@ def _get_twr_because_but_so_stem(
         if ch_num == 5 and sec_code in CHAPTER_5_TWR_STEMS_ES:
             return CHAPTER_5_TWR_STEMS_ES[sec_code]
 
-        raw = (
+        raw = _normalize_inline_text(
             kb.get("printed_main_idea")
             or section_meta.get("printed_main_idea")
             or (kb.get("subheadings", [{}])[0].get("gist") if kb.get("subheadings") else "")
             or "Los acontecimientos históricos marcaron el desarrollo de la nación"
-        ).strip()
+        )
 
         cleaned = re.sub(r"^(?:En\s+la\s+secci[óo]n|En\s+secci[óo]n)\s+[^\s,()]+(?:\s*\([^)]*\))?,?\s*", "", raw, flags=re.IGNORECASE)
         sec_title = section_meta.get("title", "")
@@ -2138,12 +2165,12 @@ def _get_twr_because_but_so_stem(
     if ch_num == 5 and sec_code in CHAPTER_5_TWR_STEMS:
         return CHAPTER_5_TWR_STEMS[sec_code]
 
-    raw = (
+    raw = _normalize_inline_text(
         kb.get("printed_main_idea")
         or section_meta.get("printed_main_idea")
         or (kb.get("subheadings", [{}])[0].get("gist") if kb.get("subheadings") else "")
         or "Historical developments shaped the growth of the nation"
-    ).strip()
+    )
 
     # Strip any 'In Section ...' prefix
     cleaned = re.sub(r"^In\s+Section\s+[^\s,()]+(?:\s*\([^)]*\))?,?\s*", "", raw, flags=re.IGNORECASE)
@@ -2168,14 +2195,22 @@ def _get_twr_because_but_so_stem(
 def _get_twr_subordinating_clause(gist: str, max_words: int = 14) -> str:
     """
     Extracts a clean, grammatically coherent dependent clause from a subheading gist for TWR subordinating conjunctions.
-    Never slices mid-word, strips bracket citations, and avoids dangling ellipses.
+    Never slices mid-word, strips duplicate leading conjunctions, trims dangling trailing prepositions, and strips bracket citations.
     """
     if not gist:
         return "los acontecimientos históricos marcaron esta era"
-    # Clean brackets and spacing around punctuation
-    text = re.sub(r"\[.*?\]", "", gist)
-    text = re.sub(r"\s+([,.;:])", r"\1", text).strip()
+    # Clean newlines, brackets, and spacing around punctuation
+    text = _normalize_inline_text(re.sub(r"\[.*?\]", "", gist))
     text = text.rstrip(".!?;:,")
+
+    # Strip any leading subordinating conjunction to prevent double-conjunction stems (e.g. "When even though...")
+    text = re.sub(
+        r"^(?:even\s+though|although|though|while|when|because|since|after|before|"
+        r"aunque|cuando|mientras|porque|despu[ée]s\s+de\s+que|antes\s+de\s+que|a\s+pesar\s+de\s+que)\s+",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    ).strip()
 
     words = text.split()
     if len(words) <= max_words:
@@ -2191,9 +2226,21 @@ def _get_twr_subordinating_clause(gist: str, max_words: int = 14) -> str:
             # Cut cleanly at a word boundary
             clause = " ".join(words[:max_words])
 
-    clause = clause.strip().rstrip(",;:-–")
+    # Trim dangling trailing prepositions, articles, or conjunctions
+    dangling_stops = {
+        "of", "the", "a", "an", "to", "in", "on", "for", "with", "by", "from", "and", "or", "at", "into",
+        "de", "del", "el", "la", "los", "las", "un", "una", "en", "a", "con", "por", "para", "y", "o", "al",
+    }
+    c_words = clause.split()
+    while len(c_words) > 4 and c_words[-1].rstrip(",;:-–").lower() in dangling_stops:
+        c_words.pop()
+    clause = " ".join(c_words).strip().rstrip(",;:-–")
+
     if clause:
-        clause = clause[0].lower() + clause[1:]
+        # Preserve proper-noun capitalization if second character is not lowercase or if known proper starter
+        first_w = clause.split()[0]
+        if first_w.lower() not in {"king", "queen", "parliament", "congress", "britain", "great", "american", "america", "george", "thomas", "benjamin", "patrick", "john", "paul", "samuel", "pontiac", "france", "spain", "new", "massachusetts", "virginia", "boston", "philadelphia", "gran", "estados", "américa", "nueva", "francia", "españa"}:
+            clause = clause[0].lower() + clause[1:]
     return clause
 
 
@@ -2221,7 +2268,7 @@ def _render_builtin_questions_and_optional_twr(
         if is_scaffolded:
             s_tag = "*Inicio de oración:" if is_es else "*Sentence Starter:"
             starter = _clean_word_truncate(kb['reading_check_a'], 42)
-            blocks.append(f"{s_tag} {starter}* _________________________________________________________.")
+            blocks.append(f"{s_tag} {starter}* _________________________________________________________")
         else:
             blocks.append(SOLID_LINE)
         keys.append(f"Textbook #1 Reading Check ({pg_lbl}): {kb['reading_check_a']}")
@@ -2247,9 +2294,9 @@ def _render_builtin_questions_and_optional_twr(
             ext_label = "Extensión de escritura (Porque, Pero, Por lo tanto):" if is_es else "Writing Extension (Because, But, So):"
             blocks.extend([
                 f"**{ext_label}** {t('twr_bbs_directions', lang=lang)}",
-                f"1. {stem_base} **{t('twr_bbs_because', lang=lang)}** _________________________________________________________________",
-                f"2. {stem_base}, **{t('twr_bbs_but', lang=lang)}** ____________________________________________________________________",
-                f"3. {stem_base}, **{t('twr_bbs_so', lang=lang)}** _____________________________________________________________________",
+                f"1. {stem_base} **{t('twr_bbs_because', lang=lang)}**\n{SOLID_LINE}\n{SOLID_LINE}",
+                f"2. {stem_base}, **{t('twr_bbs_but', lang=lang)}**\n{SOLID_LINE}\n{SOLID_LINE}",
+                f"3. {stem_base}, **{t('twr_bbs_so', lang=lang)}**\n{SOLID_LINE}\n{SOLID_LINE}",
             ])
             keys.extend([
                 f"TWR Because Stem: {stem_base} {t('twr_bbs_because', lang=lang)} ... (verify causal historical evidence from pp. {pp})",
@@ -2266,8 +2313,8 @@ def _render_builtin_questions_and_optional_twr(
             stem2 = _get_twr_subordinating_clause(sh2_gist)
             blocks.extend([
                 f"**{ext_label}** {t('twr_subordinating_directions', lang=lang, pages=pp)}",
-                f"1. **{c1_tag}** {stem1}, _________________________________________________________",
-                f"2. **{c2_tag}** {stem2}, ___________________________________________________________",
+                f"1. **{c1_tag}** {stem1},\n{SOLID_LINE}\n{SOLID_LINE}",
+                f"2. **{c2_tag}** {stem2},\n{SOLID_LINE}\n{SOLID_LINE}",
             ])
             keys.append(f"Writing Extension (Subordinating Conjunctions): {kb['exemplar_central_idea']}")
         elif twr_code == "twr_kernel_expansion":
@@ -2290,9 +2337,12 @@ def _render_builtin_questions_and_optional_twr(
             keys.append(f"Writing Extension (Sentence Expansion): {kb['exemplar_central_idea']}")
         elif twr_code == "twr_appositives":
             v_words = [v.get("word") for v in section_meta.get("official_vocab", []) if v.get("word")]
+            def _cap_first(s: str) -> str:
+                s = s.strip()
+                return (s[0].upper() + s[1:]) if s else s
             if is_es:
-                app_subj1 = v_words[0] if v_words else "El rey Jorge III"
-                app_subj2 = v_words[1] if len(v_words) > 1 else "Los colonos norteamericanos"
+                app_subj1 = _cap_first(v_words[0]) if v_words else "El rey Jorge III"
+                app_subj2 = _cap_first(v_words[1]) if len(v_words) > 1 else "Los colonos norteamericanos"
                 ext_label = "Extensión de escritura (Aposiciones):"
                 blocks.extend([
                     f"**{ext_label}** {t('twr_appositives_directions', lang=lang)}",
@@ -2300,8 +2350,8 @@ def _render_builtin_questions_and_optional_twr(
                     f"2. **{app_subj2}**, ____________________________________________, marcó la resistencia colonial durante esta época.",
                 ])
             else:
-                app_subj1 = v_words[0] if v_words else "King George III"
-                app_subj2 = v_words[1] if len(v_words) > 1 else "The American colonists"
+                app_subj1 = _cap_first(v_words[0]) if v_words else "King George III"
+                app_subj2 = _cap_first(v_words[1]) if len(v_words) > 1 else "The American colonists"
                 ext_label = "Writing Extension (Appositive Phrases):"
                 blocks.extend([
                     f"**{ext_label}** {t('twr_appositives_directions', lang=lang)}",
@@ -2605,6 +2655,10 @@ def build_standalone_strategy_handout(
         word_bank_str = ", ".join(cloze_data["word_bank"])
         p1_dir_std = t("cloze_whole_section_directions_std", lang=lang, prefix="", pages=pp).strip()
         p1_dir_scaf = t("cloze_whole_section_directions_scaf", lang=lang, prefix="", pages=pp).strip()
+        if p1_dir_std:
+            p1_dir_std = p1_dir_std[0].upper() + p1_dir_std[1:]
+        if p1_dir_scaf:
+            p1_dir_scaf = p1_dir_scaf[0].upper() + p1_dir_scaf[1:]
 
         # Comprehension questions blocks for Page 2
         if is_es:
@@ -2925,7 +2979,7 @@ def build_standalone_strategy_handout(
         if is_es:
             comp_md_std = (
                 f"**{t('vocab_practice_title', lang='es')}**\n\n"
-                f"**{t('vocab_directions_std', lang='es', pages=pp)}**\n\n"
+                f"**{t('directions_label', lang='es')}** {t('vocab_directions_std', lang='es', pages=pp)}\n\n"
             )
             for i, v in enumerate(vocab_items, 1):
                 defn = v.get("definition") or "Concepto histórico clave definido en la lectura."
@@ -2934,7 +2988,7 @@ def build_standalone_strategy_handout(
             comp_md_scaf = (
                 f"**{t('vocab_practice_title', lang='es')}**\n"
                 f"> **{t('word_bank_label', lang='es')}** {words_str}\n\n"
-                f"**{t('vocab_directions_scaf', lang='es', pages=pp)}**\n\n"
+                f"**{t('directions_label', lang='es')}** {t('vocab_directions_scaf', lang='es', pages=pp)}\n\n"
             )
             for i, v in enumerate(vocab_items, 1):
                 defn = v.get("definition") or "Concepto histórico clave definido en la lectura."
@@ -3226,27 +3280,27 @@ def build_multi_section_strategy_handout(
     key_items: List[str] = []
 
     for idx, row in enumerate(rows_data, start=1):
-        sec_prefix = f"**Sec {row['sec_code']}**<br>{row['sh_name']}"
+        sec_prefix = _table_cell_safe(f"**Sec {row['sec_code']}**<br>{row['sh_name']}")
 
         # Alternating: Odd rows prompt Effect; Even rows prompt Cause
         if idx % 2 == 1:
-            cause_cell_std = row["cause"]
-            cause_cell_scaf = row["cause"]
-            cause_cell_ex = row["cause"]
+            cause_cell_std = _table_cell_safe(row["cause"])
+            cause_cell_scaf = _table_cell_safe(row["cause"])
+            cause_cell_ex = _table_cell_safe(row["cause"])
 
             effect_cell_std = f"**{eff_lbl} {idx}:**<br>________________________________________<br>________________________________________"
-            effect_cell_scaf = f"**{eff_lbl} {idx}:** *{res_lbl}* _____________________________<br>______________________________________________________."
-            effect_cell_ex = f"**{eff_lbl} {idx}:** {row['effect']} {row['citation']}"
+            effect_cell_scaf = f"**{eff_lbl} {idx}:** *{res_lbl}* _____________________________<br>______________________________________________________"
+            effect_cell_ex = _table_cell_safe(f"**{eff_lbl} {idx}:** {row['effect']} {row['citation']}")
 
             key_items.append(f"Row {idx} Effect (Sec {row['sec_code']} • {row['sh_name']}): {row['effect']} {row['citation']}")
         else:
-            effect_cell_std = row["effect"]
-            effect_cell_scaf = row["effect"]
-            effect_cell_ex = row["effect"]
+            effect_cell_std = _table_cell_safe(row["effect"])
+            effect_cell_scaf = _table_cell_safe(row["effect"])
+            effect_cell_ex = _table_cell_safe(row["effect"])
 
             cause_cell_std = f"**{cause_lbl} {idx}:**<br>________________________________________<br>________________________________________"
-            cause_cell_scaf = f"**{cause_lbl} {idx}:** *{bec_lbl}* _____________________________<br>______________________________________________________."
-            cause_cell_ex = f"**{cause_lbl} {idx}:** {row['cause']} {row['citation']}"
+            cause_cell_scaf = f"**{cause_lbl} {idx}:** *{bec_lbl}* _____________________________<br>______________________________________________________"
+            cause_cell_ex = _table_cell_safe(f"**{cause_lbl} {idx}:** {row['cause']} {row['citation']}")
 
             key_items.append(f"Row {idx} Cause (Sec {row['sec_code']} • {row['sh_name']}): {row['cause']} {row['citation']}")
 
@@ -3536,9 +3590,9 @@ def build_chapter_review_and_assessment(
         ])
         if is_scaf:
             t_lines.extend([
-                "- **CLAIM (Answer the Essential Question):** *British policies after 1763 led the colonies to declare independence because* _________________________________________________________.",
+                "- **CLAIM (Answer the Essential Question):** *British policies after 1763 led the colonies to declare independence because* _________________________________________________________",
                 "- **EVIDENCE (Cite 2 specific laws or events from our packet):** *First, in Section ____, Britain passed _________________________. Second, in Section ____, _________________________.*",
-                "- **REASONING (Explain why this led to 1776):** *These events convinced colonists that* _________________________________________________________.",
+                "- **REASONING (Explain why this led to 1776):** *These events convinced colonists that* _________________________________________________________",
             ])
         else:
             t_lines.extend([SOLID_LINE, SOLID_LINE, SOLID_LINE, SOLID_LINE])

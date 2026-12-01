@@ -12,8 +12,12 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.packet_builder import build_standalone_strategy_handout
+from src.packet_builder import (
+    build_standalone_strategy_handout,
+    build_multi_section_strategy_handout,
+)
 from src.preview_renderer import format_booklet_for_web
+from src.strategy_thumbnails import ALL_STRATEGY_TILES
 
 
 def audit_catalog_vocab_completeness(catalog_path: str = "output/catalog.json") -> int:
@@ -231,6 +235,127 @@ def audit_twr_because_but_so_strategy() -> int:
     return 0
 
 
+def audit_all_strategies_formatting() -> int:
+    """
+    Audits all 24 strategy templates across English & Spanish, Standard & Scaffolded editions,
+    and both curated (Ch 5) and dynamically extracted (Ch 6) chapters for:
+      - Zero broken Markdown tables (split rows, empty tbody, raw pipe leaks)
+      - Full-width writing lines inside table cells and open-ended prompts (no tiny inline blanks)
+      - Zero raw markdown syntax or unrendered checkboxes
+      - Zero orphan trailing periods after writing lines
+      - Proper language localization (no hardcoded English 'Directions' in Spanish handouts)
+    """
+    cat = json.loads(Path("output/catalog.json").read_text(encoding="utf-8"))
+    sec_51 = next((s for s in cat if s.get("chapter_num") == 5 and str(s.get("section_code")) == "1.1"), None)
+    sec_52 = next((s for s in cat if s.get("chapter_num") == 5 and str(s.get("section_code")) == "1.2"), None)
+    sec_61 = next((s for s in cat if s.get("chapter_num") == 6 and str(s.get("section_code")) == "1.1"), None)
+    sec_62 = next((s for s in cat if s.get("chapter_num") == 6 and str(s.get("section_code")) == "1.2"), None)
+
+    test_groups = []
+    if sec_51 and sec_52:
+        test_groups.append(("Ch5", [sec_51, sec_52]))
+    if sec_61 and sec_62:
+        test_groups.append(("Ch6", [sec_61, sec_62]))
+
+    category_map = {
+        "Central Idea": "central_idea",
+        "Anti-Copycat": "anti_copycat",
+        "Active Reading": "reading_organizer",
+        "The Writing Revolution": "twr",
+        "Writing (TWR)": "twr",
+        "Vocabulary": "vocab",
+        "Assessment": "assessment",
+        "Critical Thinking": "critical_thinking",
+    }
+
+    full_width_table_strategies = {
+        "ci_02_box_and_bullets",
+        "read_01_cause_effect",
+        "ro_02_multi_section_cause_effect",
+        "read_04_sequence_timeline",
+        "read_05_compare_perspectives",
+        "crit_03_problem_solution",
+    }
+    full_width_open_strategies = {
+        "ci_01_subheading_gist",
+        "twr_because_but_so",
+        "twr_subordinating",
+        "twr_kernel_expansion",
+        "crit_01_read_and_infer_focus",
+        "crit_02_read_and_infer_menu",
+    }
+
+    errors = []
+    checked_count = 0
+
+    for tile in ALL_STRATEGY_TILES:
+        code = tile["code"]
+        cat_key = category_map.get(tile.get("category", ""), "central_idea")
+        for grp_lbl, secs in test_groups:
+            for lang in ("en", "es"):
+                if code == "ro_02_multi_section_cause_effect":
+                    handout = build_multi_section_strategy_handout(secs, strategy_code=code, lang=lang)
+                else:
+                    handout = build_standalone_strategy_handout(secs[0], cat_key, code, lang=lang)
+
+                for ed_key in ("student_standard_md", "student_scaffolded_md", "exemplar_md"):
+                    raw_md = handout.get(ed_key, "")
+                    if not raw_md:
+                        continue
+                    checked_count += 1
+                    ctx = f"{code} [{grp_lbl} {lang} {ed_key}]"
+                    html = format_booklet_for_web(raw_md)
+                    body = re.sub(r"<style>.*?</style>", "", html, flags=re.DOTALL)
+
+                    # 1. Zero split Markdown table rows in raw markdown
+                    for raw_ln in raw_md.splitlines():
+                        s_ln = raw_ln.strip()
+                        if s_ln.startswith("|") and not s_ln.endswith("|"):
+                            errors.append(f"{ctx}: Split Markdown table row: '{s_ln[:80]}'")
+
+                    # 2. Zero broken table pipes or empty tbody in rendered HTML
+                    if "<tbody></tbody>" in body:
+                        errors.append(f"{ctx}: Rendered table has empty <tbody></tbody>")
+                    for h_ln in body.splitlines():
+                        if re.search(r"(?:^|>)\s*\|[^<]*\|", h_ln):
+                            errors.append(f"{ctx}: Raw table pipe leaked into HTML: '{h_ln.strip()[:80]}'")
+
+                    # 3. Zero raw bold/italic/checkbox markdown leaks
+                    if re.search(r"\*\*[^*]+\*\*", body):
+                        errors.append(f"{ctx}: Raw **bold** syntax leaked into HTML")
+                    if re.search(r"-\s*\[\s*\]", body):
+                        errors.append(f"{ctx}: Unrendered '- [ ]' checkbox leaked into HTML")
+
+                    # 4. Zero orphan periods after full-width writing lines
+                    if re.search(r'ws-(?:solid|dotted)-line"></div>\s*\.', body):
+                        errors.append(f"{ctx}: Orphan period after writing line div")
+
+                    # 5. Full-width writing line guarantees on Standard handouts
+                    if ed_key == "student_standard_md":
+                        if code in full_width_table_strategies:
+                            if 'class="ws-solid-line"' not in body:
+                                errors.append(f"{ctx}: Table strategy missing full-width .ws-solid-line in cells")
+                            if 'class="ws-inline-blank"' in body:
+                                errors.append(f"{ctx}: Table strategy still using short .ws-inline-blank instead of full-width lines")
+                        if code in full_width_open_strategies:
+                            if 'class="ws-inline-blank"' in body or 'class="ws-inline-dotted"' in body:
+                                errors.append(f"{ctx}: Open-ended strategy still using short inline span instead of full-width/flex line")
+
+                    # 6. Spanish handouts must not contain hardcoded English 'Directions'
+                    if lang == "es" and ed_key != "exemplar_md":
+                        if re.search(r"<b>Directions\b", body):
+                            errors.append(f"{ctx}: Spanish handout contains hardcoded English 'Directions'")
+
+    if errors:
+        print(f"[FAIL] All-Strategy Formatting Audit: Found {len(errors)} defects across {checked_count} checks:")
+        for err in errors[:15]:
+            print(f"  - {err}")
+        return len(errors)
+
+    print(f"[PASS] All-Strategy Formatting Audit: All {len(ALL_STRATEGY_TILES)} strategies passed ({checked_count} EN/ES Standard/Scaffolded/Exemplar renders).")
+    return 0
+
+
 def main():
     print("=" * 60)
     print("Curriculum Product Quality & Content Audit")
@@ -241,6 +366,7 @@ def main():
     total_failures += audit_vocab_index_completeness()
     total_failures += audit_vocabulary_practice_generation()
     total_failures += audit_twr_because_but_so_strategy()
+    total_failures += audit_all_strategies_formatting()
 
     print("=" * 60)
     if total_failures == 0:

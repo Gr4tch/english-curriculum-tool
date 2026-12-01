@@ -96,6 +96,7 @@ COMMON_CSS = """
 .ws-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     margin: 0.75rem 0;
     font-size: 0.86rem;
 }
@@ -106,29 +107,96 @@ COMMON_CSS = """
     text-align: left;
     font-weight: 700;
     color: #0f172a;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 .ws-table td {
     border: 1px solid #cbd5e1;
     padding: 0.6rem 0.75rem;
     vertical-align: top;
     color: #334155;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 .ws-dotted-line {
+    display: block;
+    width: 100%;
     border-bottom: 1.5px dotted #94a3b8;
     height: 20px;
     margin: 3px 0 6px 0;
 }
 .ws-solid-line {
+    display: block;
+    width: 100%;
     border-bottom: 1.5px solid #64748b;
     height: 22px;
     margin: 4px 0 7px 0;
 }
+.ws-prompt-fill-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    width: 100%;
+    margin: 3px 0 6px 0;
+}
+.ws-prompt-fill-label {
+    flex: 0 0 auto;
+    line-height: 1.45;
+}
+.ws-fill-solid {
+    flex: 1 1 auto;
+    border-bottom: 1.5px solid #64748b;
+    min-width: 80px;
+    height: 18px;
+}
+.ws-fill-dotted {
+    flex: 1 1 auto;
+    border-bottom: 1.5px dotted #94a3b8;
+    min-width: 80px;
+    height: 18px;
+}
+.ws-checkbox {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #475569;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: -2px;
+    background: #ffffff;
+}
 .ws-inline-blank {
     display: inline-block;
     border-bottom: 1.5px solid #0f172a;
-    min-width: 85px;
-    width: 100px;
+    min-width: 100px;
+    width: 112px;
     margin: 0 4px;
+    vertical-align: baseline;
+}
+.ws-inline-blank-sm {
+    min-width: 120px;
+    width: 132px;
+}
+.ws-inline-blank-md {
+    min-width: 160px;
+    width: 180px;
+}
+.ws-inline-blank-lg {
+    min-width: 230px;
+    width: 265px;
+    max-width: 100%;
+}
+.ws-inline-blank-xl {
+    min-width: 270px;
+    width: 320px;
+    max-width: 100%;
+}
+.ws-inline-dotted {
+    display: inline-block;
+    border-bottom: 1.5px dotted #94a3b8;
+    min-width: 100px;
+    width: 120px;
+    margin: 0 3px;
     vertical-align: baseline;
 }
 .ws-student-answer {
@@ -1308,9 +1376,129 @@ def render_preview_scaffold(scaffold_text: str) -> str:
     """
 
 
+def _replace_inline_blanks(text: str) -> str:
+    """Replaces inline underscore/dot runs with proportionally sized fill-in blanks."""
+    def _rep_underscores(m):
+        n = len(m.group(0))
+        if n >= 49:
+            cls = "ws-inline-blank ws-inline-blank-xl"
+        elif n >= 31:
+            cls = "ws-inline-blank ws-inline-blank-lg"
+        elif n >= 23:
+            cls = "ws-inline-blank ws-inline-blank-md"
+        elif n >= 16:
+            cls = "ws-inline-blank ws-inline-blank-sm"
+        else:
+            cls = "ws-inline-blank"
+        return f'<span class="{cls}">&nbsp;</span>'
+
+    def _rep_dots(m):
+        n = len(m.group(0))
+        w = min(280, max(110, n * 4))
+        return f'<span class="ws-inline-dotted" style="width: {w}px;">&nbsp;</span>'
+
+    text = re.sub(r"\.{8,}", _rep_dots, text)
+    text = re.sub(r"_{6,}", _rep_underscores, text)
+    return text
+
+
+def _visible_text_len(md_fragment: str) -> int:
+    """Estimates visible character length of a markdown/HTML fragment without markup."""
+    plain = re.sub(r"<[^>]+>", "", md_fragment)
+    plain = re.sub(r"[*_`]+", "", plain)
+    return len(plain.strip())
+
+
+def _format_table_cell_html(cell_md: str) -> str:
+    """
+    Formats a single markdown table cell into clean HTML:
+    - Standalone underscore/dot sublines become 100%-cell-width writing lines (.ws-solid-line / .ws-dotted-line)
+    - Prompt + trailing writing line becomes a full-width flex row (for short starters) or prompt + full-width line
+    - Mid-sentence blanks become proportionally sized inline blanks
+    - Trailing orphan periods after writing lines are stripped
+    """
+    sublines = re.split(r"<br\s*/?>", cell_md, flags=re.IGNORECASE)
+    parts = []  # list of (is_block: bool, html: str)
+
+    for raw_s in sublines:
+        s = raw_s.strip()
+        if not s:
+            continue
+
+        # Strip orphan trailing period after a long underscore/dot run
+        s_clean = re.sub(r"([_\.]{6,})\.\s*$", r"\1", s)
+
+        # 1. Pure standalone solid line inside cell
+        if re.match(r"^_{6,}$", s_clean):
+            parts.append((True, '<div class="ws-solid-line"></div>'))
+            continue
+
+        # 2. Pure standalone dotted line inside cell
+        if re.match(r"^\.{6,}$", s_clean):
+            parts.append((True, '<div class="ws-dotted-line"></div>'))
+            continue
+
+        # 3. Prompt / starter followed by end-of-subline writing line
+        end_m = re.match(r"^(.*\S)\s+(_{12,}|\.{10,})\s*$", s_clean)
+        if end_m:
+            prefix = end_m.group(1).strip()
+            line_tok = end_m.group(2)
+            is_dotted = line_tok.startswith(".")
+            vis_len = _visible_text_len(prefix)
+            if vis_len <= 28:
+                fill_cls = "ws-fill-dotted" if is_dotted else "ws-fill-solid"
+                parts.append((
+                    True,
+                    f'<div class="ws-prompt-fill-row"><span class="ws-prompt-fill-label">{prefix}</span><span class="{fill_cls}"></span></div>',
+                ))
+            else:
+                line_cls = "ws-dotted-line" if is_dotted else "ws-solid-line"
+                parts.append((False, prefix))
+                parts.append((True, f'<div class="{line_cls}"></div>'))
+            continue
+
+        # 4. Regular text or text with mid-sentence inline blanks
+        parts.append((False, _replace_inline_blanks(s)))
+
+    if not parts:
+        return ""
+
+    out = []
+    for i, (is_blk, frag) in enumerate(parts):
+        if i > 0 and not is_blk and not parts[i - 1][0]:
+            out.append("<br>")
+        out.append(frag)
+    return "".join(out)
+
+
+def _infer_table_col_widths(headers: list) -> list:
+    """Returns balanced percentage column widths for standard curriculum tables."""
+    num_cols = len(headers)
+    if num_cols <= 1:
+        return ["100%"] * num_cols
+
+    joined_hdr = " ".join(headers).lower()
+    if num_cols == 2:
+        if any(k in joined_hdr for k in ("step", "paso", "perspective", "perspectiva", "section studied", "standard")):
+            return ["36%", "64%"]
+        return ["50%", "50%"]
+    if num_cols == 3:
+        if any(k in joined_hdr for k in ("stamp", "sello", "study guide", "guía de estudio")):
+            return ["28%", "54%", "18%"]
+        if any(k in joined_hdr for k in ("key term", "término clave", "definition", "definición")):
+            return ["24%", "44%", "32%"]
+        if any(k in joined_hdr for k in ("section", "sección", "subheading", "subtítulo")):
+            return ["24%", "38%", "38%"]
+        return ["33%", "34%", "33%"]
+    if num_cols == 4:
+        return ["15%", "40%", "23%", "22%"]
+    pct = f"{round(100 / num_cols, 1)}%"
+    return [pct] * num_cols
+
+
 def _convert_md_table_to_html(md: str) -> str:
-    """Converts standard markdown tables into styled .ws-table HTML."""
-    table_pattern = re.compile(r'((?:^\|[^\n]+\|\r?\n)+)', re.MULTILINE)
+    """Converts standard markdown tables into styled .ws-table HTML with full-width cell writing lines."""
+    table_pattern = re.compile(r'((?:^\|[^\n]+\|(?:[ \t]*\r?\n|$))+)', re.MULTILINE)
 
     def _rep_table(match):
         raw_table = match.group(1).strip()
@@ -1324,16 +1512,20 @@ def _convert_md_table_to_html(md: str) -> str:
             return raw_table
 
         headers = [h.strip() for h in header_line.strip('|').split('|')]
-        th_html = ''.join(f'<th>{h}</th>' for h in headers)
+        col_widths = _infer_table_col_widths(headers)
+        th_html = ''.join(
+            f'<th style="width: {col_widths[i] if i < len(col_widths) else "auto"};">{h}</th>'
+            for i, h in enumerate(headers)
+        )
 
         rows_html = []
         for row_line in lines[2:]:
             cells = [c.strip() for c in row_line.strip('|').split('|')]
-            td_html = ''.join(f'<td>{c}</td>' for c in cells)
+            td_html = ''.join(f'<td>{_format_table_cell_html(c)}</td>' for c in cells)
             rows_html.append(f'<tr>{td_html}</tr>')
 
         tbody_content = ''.join(rows_html)
-        return f'<table class="ws-table"><thead><tr>{th_html}</tr></thead><tbody>{tbody_content}</tbody></table>'
+        return f'<table class="ws-table"><thead><tr>{th_html}</tr></thead><tbody>{tbody_content}</tbody></table>\n'
 
     return table_pattern.sub(_rep_table, md)
 
@@ -1382,6 +1574,12 @@ def _convert_markdown_blocks_and_inlines(page_content: str) -> str:
             processed_lines.append(f'<div style="font-weight: 700; color: #0f172a; font-size: 0.95rem; margin: 0.75rem 0 0.30rem 0;">{h_text}</div>')
             continue
 
+        # Handle checkbox list items (- [ ] ...)
+        if re.match(r"^-\s*\[\s*\]\s+", stripped):
+            cb_text = re.sub(r"^-\s*\[\s*\]\s+", "", stripped)
+            processed_lines.append(f'<div class="ws-bullet-prompt" style="margin: 0.30rem 0 0.30rem 0.4rem; line-height: 1.45;"><span class="ws-checkbox"></span>{cb_text}</div>')
+            continue
+
         # Handle bullet lists
         if re.match(r"^-\s+", stripped):
             b_text = re.sub(r"^-\s+", "", stripped)
@@ -1413,8 +1611,18 @@ def _convert_markdown_blocks_and_inlines(page_content: str) -> str:
         else:
             lines_in_p = [l.strip() for l in p_strip.split("\n") if l.strip()]
             if len(lines_in_p) > 1:
-                inner = '<br style="margin-bottom: 0.35rem;">'.join(lines_in_p)
-                out_paras.append(f'<div style="margin-bottom: 0.50rem; line-height: 1.45;">{inner}</div>')
+                rebuilt = []
+                for idx_l, ln_p in enumerate(lines_in_p):
+                    is_blk = ln_p.startswith("<div") or ln_p.startswith("<table") or ln_p.startswith("<ul")
+                    prev_blk = idx_l > 0 and (
+                        lines_in_p[idx_l - 1].startswith("<div")
+                        or lines_in_p[idx_l - 1].startswith("<table")
+                        or lines_in_p[idx_l - 1].startswith("<ul")
+                    )
+                    if idx_l > 0 and not is_blk and not prev_blk:
+                        rebuilt.append('<br style="margin-bottom: 0.35rem;">')
+                    rebuilt.append(ln_p)
+                out_paras.append(f'<div style="margin-bottom: 0.50rem; line-height: 1.45;">{"".join(rebuilt)}</div>')
             else:
                 out_paras.append(f'<div style="margin-bottom: 0.50rem; line-height: 1.45;">{p_strip}</div>')
     joined = "\n".join(out_paras)
@@ -1452,16 +1660,50 @@ def format_booklet_for_web(booklet_md: str) -> str:
         if not page.strip():
             continue
 
-        # 1. Convert handwriting lines: ASCII dots and underscores
-        # Standalone lines become full-width writing lines
+        # 1. Convert markdown tables FIRST so standalone/trailing lines inside cells render at 100% cell width
+        page = _convert_md_table_to_html(page)
+
+        # 2. Convert handwriting lines outside tables: ASCII dots and underscores
+        # 2a. Standalone lines become full-width writing lines
         page = re.sub(r"(?m)^\s*\.{10,}\s*$", '<div class="ws-dotted-line"></div>', page)
         page = re.sub(r"(?m)^\s*_{8,}\s*$", '<div class="ws-solid-line"></div>', page)
-        # Inline dots / underscores within sentences become fill-in blanks
-        page = re.sub(r"\.{8,}", '<span class="ws-inline-dotted" style="display:inline-block; border-bottom: 1.5px dotted #94a3b8; width: 90px; margin: 0 3px;">&nbsp;</span>', page)
-        page = re.sub(r"_{6,}", '<span class="ws-inline-blank">&nbsp;</span>', page)
 
-        # 2. Convert markdown tables
-        page = _convert_md_table_to_html(page)
+        # 2b. End-of-line prompt + writing line (open-ended responses & short label prompts)
+        def _rep_eol_writing_line(m):
+            prefix = m.group(1).strip()
+            line_tok = m.group(2)
+            is_dotted = line_tok.startswith(".")
+            is_bullet = bool(re.match(r"^-\s+", prefix))
+            clean_prefix = re.sub(r"^-\s+", "", prefix) if is_bullet else prefix
+            vis_len = _visible_text_len(clean_prefix)
+
+            # Short labels (e.g. "When?", "Where?", "Why?", "*because*") get a flex-fill line to the right margin
+            if vis_len <= 26 and not re.match(r"^(?:Gist for|Idea clave para)\b", re.sub(r"[*_]+", "", clean_prefix).strip()):
+                fill_cls = "ws-fill-dotted" if is_dotted else "ws-fill-solid"
+                if is_bullet:
+                    return (
+                        f'<div class="ws-prompt-fill-row ws-bullet-prompt" style="margin: 0.25rem 0 0.25rem 0.5rem;">'
+                        f'<span class="ws-prompt-fill-label">• {clean_prefix}</span>'
+                        f'<span class="{fill_cls}"></span></div>'
+                    )
+                return (
+                    f'<div class="ws-prompt-fill-row">'
+                    f'<span class="ws-prompt-fill-label">{clean_prefix}</span>'
+                    f'<span class="{fill_cls}"></span></div>'
+                )
+
+            # Longer prompts / stems get a full-width writing line directly underneath
+            line_cls = "ws-dotted-line" if is_dotted else "ws-solid-line"
+            return f'{prefix}\n<div class="{line_cls}"></div>'
+
+        page = re.sub(
+            r"(?m)^(?![<|])(.*\S)\s+(_{30,}|\.{25,})\.?\s*$",
+            _rep_eol_writing_line,
+            page,
+        )
+
+        # 2c. Remaining inline dots / underscores within sentences become proportionally sized fill-in blanks
+        page = _replace_inline_blanks(page)
 
         # 3. Handle [CENTER_HEADING: ...]
         page = re.sub(
@@ -1658,7 +1900,7 @@ def format_booklet_for_web(booklet_md: str) -> str:
                     f'</div>'
                 )
             page = re.sub(
-                r"^>\s*\*\*(Textbook Printed Main Idea|Idea principal del libro(?: de texto)?)\s*\((?:p\.|pág\.)\s*(\d+)\):\*\s*(.*)",
+                r"^>\s*\*\*(Textbook (?:Printed|Basic) Main Idea|Idea principal(?: básica)? del libro(?: de texto)?)\s*\((?:p\.|pág\.)\s*(\d+)\):\*\*\s*(.*)",
                 _rep_pmi_callout,
                 page,
                 flags=re.MULTILINE,
@@ -1783,6 +2025,24 @@ HALF_SHEET_CSS = """
     height: 20px !important;
     border-bottom: 1.5px dotted #94a3b8 !important;
     margin: 2px 0 4px 0 !important;
+}
+.ws-half-sheet .ws-prompt-fill-row {
+    margin: 2px 0 4px 0 !important;
+}
+.ws-half-sheet .ws-fill-solid, .ws-half-sheet .ws-fill-dotted {
+    height: 15px !important;
+}
+.ws-half-sheet .ws-inline-blank-md {
+    min-width: 130px !important;
+    width: 145px !important;
+}
+.ws-half-sheet .ws-inline-blank-lg {
+    min-width: 185px !important;
+    width: 210px !important;
+}
+.ws-half-sheet .ws-inline-blank-xl {
+    min-width: 215px !important;
+    width: 255px !important;
 }
 .ws-half-sheet .ws-table {
     margin: 0.15rem 0 0.20rem 0 !important;
