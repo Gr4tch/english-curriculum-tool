@@ -596,6 +596,24 @@ st.markdown(
         transform: translateY(-1px) scale(0.99) !important;
     }
 
+    .pkt-tile-thumb {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 0.3rem;
+        height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .pkt-tile-thumb svg {
+        max-height: 74px !important;
+        max-width: 100% !important;
+        width: auto !important;
+        height: auto !important;
+    }
+
     /* Full Tile Invisible Button Overlay */
     div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) div[class*="st-key-btn_tile_"],
     div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]) div[class*="st-key-btn_hero_"] {
@@ -1119,6 +1137,93 @@ def _render_strategy_card_grid(
                 ):
                     st.session_state["gal_active_tile_code"] = tile["code"]
                     st.query_params["strategy"] = tile["code"]
+                    st.rerun()
+
+
+TILE_CAT_TO_STRATEGY_TYPE: Dict[str, str] = {
+    "Central Idea": "central_idea",
+    "Anti-Copycat": "anti_copycat",
+    "Active Reading": "reading_organizer",
+    "The Writing Revolution": "twr",
+    "Writing (TWR)": "twr",
+    "Critical Thinking": "critical_thinking",
+    "Vocabulary": "vocab",
+    "Assessment": "assessment",
+}
+
+
+def _filter_strategy_tiles_by_category(category_filter: str) -> List[Dict[str, Any]]:
+    """Filters ALL_STRATEGY_TILES by the selected horizontal category pill."""
+    if "All" in category_filter:
+        return ALL_STRATEGY_TILES
+    elif "Central Idea" in category_filter:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") == "Central Idea"]
+    elif "Anti-Copycat" in category_filter:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") == "Anti-Copycat"]
+    elif "Active Reading" in category_filter:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") == "Active Reading"]
+    elif "Critical Thinking" in category_filter:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") == "Critical Thinking"]
+    elif "Writing Revolution" in category_filter:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") in ["The Writing Revolution", "Writing (TWR)"]]
+    else:
+        return [t for t in ALL_STRATEGY_TILES if t.get("category") in ["Vocabulary", "Assessment"]]
+
+
+def _render_packet_strategy_gallery(
+    tiles_list: List[Dict[str, Any]],
+    active_code: Optional[str],
+    page_idx: int,
+    key_prefix: str = "pkt",
+) -> None:
+    """Renders a compact 4-column visual strategy picker grid for the Packet Builder Active Page Editor."""
+    grid_cols_per_row = 4
+    for row_start in range(0, len(tiles_list), grid_cols_per_row):
+        row_tiles = tiles_list[row_start : row_start + grid_cols_per_row]
+        cols = st.columns(grid_cols_per_row)
+
+        for col_idx, tile in enumerate(row_tiles):
+            with cols[col_idx]:
+                is_sel = (tile["code"] == active_code)
+                border_style = (
+                    "border: 2.5px solid #1e3a8a; background: #eff6ff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.14);"
+                    if is_sel
+                    else "border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04);"
+                )
+                sel_badge_html = (
+                    '<span style="font-size: 0.66rem; font-weight: 700; color: #ffffff; background: #1e3a8a; padding: 1px 7px; border-radius: 999px; white-space: nowrap;">Active ✓</span>'
+                    if is_sel
+                    else ""
+                )
+                clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", tile["thumbnail_svg"].strip()))
+
+                card_html = (
+                    f'<div class="strategy-tile-card{" strategy-tile-active" if is_sel else ""}" '
+                    f'style="{border_style} border-radius: 9px; padding: 0.55rem 0.6rem; margin-bottom: 0.6rem; min-height: 158px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">'
+                    f'<div>'
+                    f'<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; margin-bottom: 0.3rem;">'
+                    f'<span class="badge-pill" style="font-size: 0.66rem; padding: 0.1rem 0.42rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 125px;">{tile["category"]}</span>'
+                    f'{sel_badge_html}'
+                    f'</div>'
+                    f'<div style="font-size: 0.84rem; font-weight: 700; color: {"#1e3a8a" if is_sel else "#0f172a"}; margin-bottom: 0.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{tile["name"]}</div>'
+                    f'</div>'
+                    f'<div class="pkt-tile-thumb">{clean_thumb}</div>'
+                    f'</div>'
+                )
+
+                render_clean_html(card_html)
+
+                btn_acc_label = f"{tile['name']} - Selected" if is_sel else f"Select {tile['name']}"
+                if st.button(
+                    btn_acc_label,
+                    key=f"btn_tile_{key_prefix}_{page_idx}_{tile['code']}",
+                    use_container_width=True,
+                ):
+                    if "tray_pages" in st.session_state and 0 <= page_idx < len(st.session_state["tray_pages"]):
+                        target_page = st.session_state["tray_pages"][page_idx]
+                        target_page["strategy_type"] = TILE_CAT_TO_STRATEGY_TYPE.get(tile["category"], "central_idea")
+                        target_page["strategy_code"] = tile["code"]
+                        st.session_state.pop("cached_modular_result", None)
                     st.rerun()
 
 
@@ -1846,18 +1951,6 @@ elif st.session_state["nav_view"] == "packet":
                 cur_p["section_meta"] = w_sec
                 sec_p = resolve_file_path(w_sec.get("md_file"))
                 cur_p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-        if f"ed_page_cat_{active_idx}" in st.session_state:
-            w_cat_lbl = st.session_state[f"ed_page_cat_{active_idx}"]
-            w_cat_cd = CAT_LABEL_TO_CODE.get(w_cat_lbl)
-            if w_cat_cd and w_cat_cd != cur_p.get("strategy_type"):
-                cur_p["strategy_type"] = w_cat_cd
-                def_st = get_default_strategy_for_category(w_cat_cd)
-                cur_p["strategy_code"] = def_st
-                st.session_state[f"ed_page_strat_{active_idx}"] = def_st
-        if f"ed_page_strat_{active_idx}" in st.session_state:
-            w_strat = st.session_state[f"ed_page_strat_{active_idx}"]
-            if w_strat and w_strat != cur_p.get("strategy_code"):
-                cur_p["strategy_code"] = w_strat
         if f"ed_page_scaf_{active_idx}" in st.session_state:
             cur_p["is_scaffolded"] = bool(st.session_state[f"ed_page_scaf_{active_idx}"])
 
@@ -1996,21 +2089,26 @@ elif st.session_state["nav_view"] == "packet":
         active_p = tray_pages[active_idx]
 
         with st.container(border=True):
+            cur_strat_code = active_p.get("strategy_code", "ci_01_subheading_gist")
+            cur_tile_obj = get_tile_by_code(cur_strat_code)
+            cur_strat_display = cur_tile_obj["name"] if cur_tile_obj else cur_strat_code.replace("_", " ").title()
+
             render_clean_html(
                 f"""
-                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;">
                     <span style="font-size: 1.05rem; font-weight: 700; color: #1e3a8a;">
                         Editing Page {active_idx + 1} of {total_pages}
                     </span>
                     <span class="badge-pill badge-gray">Total Packet: {total_pages} pgs ({total_sheets} sheets)</span>
+                    <span class="badge-pill" style="background: #dbeafe; color: #1e3a8a;">Strategy: {cur_strat_display}</span>
                 </div>
                 """
             )
 
-            ed_c1, ed_c2 = st.columns(2)
+            # ── Compact Top Bar: Chapter, Section Spread & Scaffolded Toggle ──
+            ed_c1, ed_c2, ed_c3 = st.columns([1.15, 1.35, 1.0])
 
             with ed_c1:
-                st.markdown("##### 1. Section Spread Selection")
                 cur_page_ch = active_p["section_meta"].get("chapter_num", selected_ch_num)
                 ch_choice = st.selectbox(
                     "Chapter:",
@@ -2021,6 +2119,7 @@ elif st.session_state["nav_view"] == "packet":
                     on_change=on_editor_ch_change,
                     args=(active_idx,),
                 )
+            with ed_c2:
                 avail_secs = chapters_map[ch_choice]["sections"]
                 cur_sec_code = str(active_p["section_meta"].get("section_code", ""))
                 sec_indices = [str(s["section_code"]) for s in avail_secs]
@@ -2039,62 +2138,19 @@ elif st.session_state["nav_view"] == "packet":
                 sec_p = resolve_file_path(sec_choice.get("md_file"))
                 active_p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
 
-            with ed_c2:
-                st.markdown("##### 2. Strategy & Text Structure")
-                cur_cat = active_p.get("strategy_type", "central_idea")
-                cat_idx = CAT_VALUES.index(cur_cat) if cur_cat in CAT_VALUES else 0
-
-                sel_cat_label = st.selectbox(
-                    "Strategy Category:",
-                    options=CAT_LABELS,
-                    index=cat_idx,
-                    key=f"ed_page_cat_{active_idx}",
-                    on_change=on_editor_cat_change,
+            with ed_c3:
+                st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+                scaf_checked = st.checkbox(
+                    "Scaffolded Support Edition",
+                    value=active_p.get("is_scaffolded", False),
+                    key=f"ed_page_scaf_{active_idx}",
+                    on_change=on_editor_scaf_change,
                     args=(active_idx,),
+                    help="Adds sentence starters, word banks, and paragraph frames for this page.",
                 )
-                sel_cat = CAT_VALUES[CAT_LABELS.index(sel_cat_label)]
-                active_p["strategy_type"] = sel_cat
+                active_p["is_scaffolded"] = scaf_checked
 
-                # Select strategy within category
-                if sel_cat == "reading_organizer":
-                    strat_opts = [r["code"] for r in READING_ORGANIZERS]
-                    strat_names = {r["code"]: r["name"] for r in READING_ORGANIZERS}
-                elif sel_cat == "central_idea":
-                    strat_opts = [s["code"] for s in CENTRAL_IDEA_STRATEGIES]
-                    strat_names = {s["code"]: s["name"] for s in CENTRAL_IDEA_STRATEGIES}
-                elif sel_cat == "critical_thinking":
-                    strat_opts = [c["code"] for c in CRITICAL_THINKING_STRATEGIES]
-                    strat_names = {
-                        c["code"]: (get_tile_by_code(c["code"]) or {}).get("name", c["name"])
-                        for c in CRITICAL_THINKING_STRATEGIES
-                    }
-                elif sel_cat == "anti_copycat":
-                    strat_opts = [m["code"] for m in PRINTED_MAIN_IDEA_MODES]
-                    strat_names = {m["code"]: m["name"] for m in PRINTED_MAIN_IDEA_MODES}
-                elif sel_cat == "twr":
-                    twr_sub = [t for t in OPTIONAL_TWR_STRATEGIES if t["code"] != "twr_none"]
-                    strat_opts = [t["code"] for t in twr_sub]
-                    strat_names = {t["code"]: t["name"] for t in twr_sub}
-                elif sel_cat == "vocab":
-                    strat_opts = ["vocab_deep_dive"]
-                    strat_names = {"vocab_deep_dive": "Vocabulary Practice (Context Clues & Cloze)"}
-                else:
-                    strat_opts = ["section_assessment"]
-                    strat_names = {"section_assessment": "Section Check & Quiz (Textbook Questions)"}
-
-                cur_strat = active_p.get("strategy_code", strat_opts[0])
-                strat_idx = strat_opts.index(cur_strat) if cur_strat in strat_opts else 0
-                sel_strat = st.selectbox(
-                    "Specific Strategy Model:",
-                    options=strat_opts,
-                    index=strat_idx,
-                    format_func=lambda c: strat_names.get(c, c),
-                    key=f"ed_page_strat_{active_idx}",
-                    on_change=on_editor_strat_change,
-                    args=(active_idx,),
-                )
-                active_p["strategy_code"] = sel_strat
-
+            sel_strat = active_p.get("strategy_code", "ci_01_subheading_gist")
             is_doi_ed = (ch_choice == 18 or str(sec_choice.get("section_code", "")).upper() == "DOI")
             if is_doi_ed and sel_strat == "read_06_whole_section_cloze":
                 cur_doi_ed = active_p.get("selected_paragraphs", [1, 2])
@@ -2128,15 +2184,32 @@ elif st.session_state["nav_view"] == "packet":
                 else:
                     active_p["cloze_density"] = "standard"
 
-            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
-            scaf_checked = st.checkbox(
-                "Scaffolded Support Edition for this page (sentence starters, word banks, paragraph frames)",
-                value=active_p.get("is_scaffolded", False),
-                key=f"ed_page_scaf_{active_idx}",
-                on_change=on_editor_scaf_change,
-                args=(active_idx,),
+            st.markdown("<hr style='margin: 0.55rem 0 0.65rem 0; border: none; border-top: 1px solid #e2e8f0;'/>", unsafe_allow_html=True)
+
+            # ── Visual Strategy Gallery Picker (Inline 4-Column Compact Cards) ──
+            st.markdown(f"##### Choose Strategy Layout for Page {active_idx + 1}")
+            pkt_cat_filter = st.radio(
+                "Filter Strategies by Category:",
+                options=[
+                    f"All Strategies ({len(ALL_STRATEGY_TILES)})",
+                    "Central Idea (4)",
+                    "Anti-Copycat (3)",
+                    "Active Reading (7)",
+                    "Critical Thinking (4)",
+                    "The Writing Revolution (4)",
+                    "Vocabulary & Assessment (2)",
+                ],
+                horizontal=True,
+                key="pkt_gal_cat_filter",
+                label_visibility="collapsed",
             )
-            active_p["is_scaffolded"] = scaf_checked
+            pkt_filtered_tiles = _filter_strategy_tiles_by_category(pkt_cat_filter)
+            _render_packet_strategy_gallery(
+                tiles_list=pkt_filtered_tiles,
+                active_code=sel_strat,
+                page_idx=active_idx,
+                key_prefix="pkt",
+            )
 
     # ── Step 3: Packet-Level Options (Cover & Footer) ──
     with st.expander("Packet-Level Options: Cover Page & Footer Style (Optional)", expanded=False):
