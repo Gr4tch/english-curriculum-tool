@@ -1285,7 +1285,7 @@ def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
     """Renders a responsive, full-size modal dialog for inspecting an individual packed or standalone page."""
     p_blocks = get_page_blocks(p_cfg)
     cur_lang = st.session_state.get("handout_language", "en")
-    foot_mode = st.session_state.get("footer_style_select", "gb_01_points_stamp")
+    foot_mode = st.session_state.get("pkt_footer_style", "gb_01_points_stamp")
     any_scaf = any(bool(b.get("is_scaffolded", False)) for b in p_blocks)
 
     rendered = build_packed_page_content(
@@ -1735,6 +1735,16 @@ elif st.session_state["nav_view"] == "packet":
             },
         ]
 
+    # Persistent non-widget packet options (survive view switches when widgets unmount)
+    if "pkt_include_cover" not in st.session_state:
+        st.session_state["pkt_include_cover"] = False
+    if "pkt_cover_style" not in st.session_state:
+        st.session_state["pkt_cover_style"] = "central_idea_tracker"
+    if "pkt_footer_style" not in st.session_state:
+        st.session_state["pkt_footer_style"] = "gb_01_points_stamp"
+    if "pkt_scope_choice" not in st.session_state:
+        st.session_state["pkt_scope_choice"] = "Major Section Spread (2 Pages)"
+
     # Initialize Page Tray state if not present (Default: 2-Page Major-Section Spread for Section 1)
     if "tray_pages" not in st.session_state or st.session_state.get("tray_chapter_num") != selected_ch_num:
         first_mkey = major_keys_avail[0] if major_keys_avail else "1"
@@ -1743,14 +1753,20 @@ elif st.session_state["nav_view"] == "packet":
         st.session_state["active_tray_idx"] = 0
         st.session_state["active_block_idx"] = 0
         st.session_state["selected_major_key"] = first_mkey
+        st.session_state["pkt_scope_choice"] = "Major Section Spread (2 Pages)"
         st.session_state["packet_scope_radio"] = "Major Section Spread (2 Pages)"
+        st.session_state["pkt_include_cover"] = False
         st.session_state["include_cover_toggle"] = False
         st.session_state.pop("cached_modular_result", None)
     else:
         _normalize_session_tray()
 
     if "include_cover_toggle" not in st.session_state:
-        st.session_state["include_cover_toggle"] = False
+        st.session_state["include_cover_toggle"] = bool(st.session_state.get("pkt_include_cover", False))
+    if "cover_style_select" not in st.session_state:
+        st.session_state["cover_style_select"] = st.session_state.get("pkt_cover_style", "central_idea_tracker")
+    if "footer_style_select" not in st.session_state:
+        st.session_state["footer_style_select"] = st.session_state.get("pkt_footer_style", "gb_01_points_stamp")
     if "selected_major_key" not in st.session_state or st.session_state["selected_major_key"] not in major_group_map:
         st.session_state["selected_major_key"] = major_keys_avail[0] if major_keys_avail else "1"
 
@@ -1792,15 +1808,19 @@ elif st.session_state["nav_view"] == "packet":
         "Chapter Booklet (2-Page Spreads)",
         "Standalone Pages (1 Section / Page)",
     ]
+    if st.session_state.get("pkt_scope_choice") not in SCOPE_OPTIONS:
+        st.session_state["pkt_scope_choice"] = SCOPE_OPTIONS[0]
     if st.session_state.get("packet_scope_radio") not in SCOPE_OPTIONS:
-        st.session_state["packet_scope_radio"] = SCOPE_OPTIONS[0]
+        st.session_state["packet_scope_radio"] = st.session_state["pkt_scope_choice"]
 
     def _apply_packet_scope(scope_name: str, major_key_override: Optional[str] = None):
         _clear_editor_widget_states()
+        st.session_state["pkt_scope_choice"] = scope_name
         if scope_name == "Chapter Booklet (2-Page Spreads)":
             st.session_state["tray_pages"] = _build_chapter_spreads()
             st.session_state["active_tray_idx"] = 0
             st.session_state["active_block_idx"] = 0
+            st.session_state["pkt_include_cover"] = True
             st.session_state["include_cover_toggle"] = True
         elif scope_name == "Standalone Pages (1 Section / Page)":
             cur_sec = None
@@ -1812,6 +1832,7 @@ elif st.session_state["nav_view"] == "packet":
             st.session_state["tray_pages"] = _build_standalone_section_pages(sec_target)
             st.session_state["active_tray_idx"] = 0
             st.session_state["active_block_idx"] = 0
+            st.session_state["pkt_include_cover"] = False
             st.session_state["include_cover_toggle"] = False
         else:
             mkey = major_key_override or st.session_state.get("selected_major_key") or (major_keys_avail[0] if major_keys_avail else "1")
@@ -1819,6 +1840,7 @@ elif st.session_state["nav_view"] == "packet":
             st.session_state["tray_pages"] = _build_major_spread(mkey)
             st.session_state["active_tray_idx"] = 0
             st.session_state["active_block_idx"] = 0
+            st.session_state["pkt_include_cover"] = False
             st.session_state["include_cover_toggle"] = False
 
     def on_packet_scope_change():
@@ -1924,7 +1946,7 @@ elif st.session_state["nav_view"] == "packet":
 
     # ── Step 2: Dynamic Horizontal Spread & Page Tray ──
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-    include_cov_now = bool(st.session_state.get("include_cover_toggle", False) and total_pages >= 2)
+    include_cov_now = bool(st.session_state.get("pkt_include_cover", False) and total_pages >= 2)
     total_with_cover = total_pages + (1 if include_cov_now else 0)
     total_sheets = (total_with_cover + 1) // 2
 
@@ -2465,14 +2487,28 @@ elif st.session_state["nav_view"] == "packet":
                 )
 
     # ── Step 3: Packet-Level Options (Cover & Footer) ──
+    def _sync_cover_toggle():
+        st.session_state["pkt_include_cover"] = bool(st.session_state.get("include_cover_toggle", False))
+        st.session_state.pop("cached_modular_result", None)
+
+    def _sync_cover_style():
+        st.session_state["pkt_cover_style"] = st.session_state.get("cover_style_select", "central_idea_tracker")
+        st.session_state.pop("cached_modular_result", None)
+
+    def _sync_footer_style():
+        st.session_state["pkt_footer_style"] = st.session_state.get("footer_style_select", "gb_01_points_stamp")
+        st.session_state.pop("cached_modular_result", None)
+
     with st.expander("Packet-Level Options: Cover Page & Footer Style (Optional)", expanded=False):
         opt_c1, opt_c2 = st.columns(2)
         with opt_c1:
             include_cov = st.checkbox(
                 "Include Front Cover Page (Cumulative Unit Study Guide)",
                 key="include_cover_toggle",
+                on_change=_sync_cover_toggle,
                 help="When printed double-sided, the Front Cover sits on Sheet 1 Front so every 2-page spread opens facing left-to-right.",
             )
+            st.session_state["pkt_include_cover"] = bool(include_cov)
             cover_style_opts = [
                 ("Central Idea Study Guide Tracker (Recommended)", "central_idea_tracker"),
                 ("Section Score & Stamp Table", "score_checklist"),
@@ -2482,8 +2518,10 @@ elif st.session_state["nav_view"] == "packet":
                 options=[c[1] for c in cover_style_opts],
                 format_func=lambda c: [x[0] for x in cover_style_opts if x[1] == c][0],
                 key="cover_style_select",
+                on_change=_sync_cover_style,
                 disabled=not include_cov,
             )
+            st.session_state["pkt_cover_style"] = cover_mode_choice
         with opt_c2:
             footer_opts = [
                 ("Section Points Stamp Box (____/100)", "gb_01_points_stamp"),
@@ -2495,7 +2533,9 @@ elif st.session_state["nav_view"] == "packet":
                 options=[f[1] for f in footer_opts],
                 format_func=lambda f: [x[0] for x in footer_opts if x[1] == f][0],
                 key="footer_style_select",
+                on_change=_sync_footer_style,
             )
+            st.session_state["pkt_footer_style"] = footer_mode_choice
 
     # ── Final Step Navigation Button ──
     st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
@@ -2559,10 +2599,10 @@ elif st.session_state["nav_view"] == "packet_export":
             st.session_state["authenticated"] = False
             st.rerun()
 
-    # Real-Time Packet Compilation
-    include_cov = st.session_state.get("include_cover_toggle", False)
-    cov_mode = st.session_state.get("cover_style_select", "central_idea_tracker")
-    foot_mode = st.session_state.get("footer_style_select", "gb_01_points_stamp")
+    # Real-Time Packet Compilation (uses persistent non-widget keys so navigating pages never drops Cover/Footer state)
+    include_cov = bool(st.session_state.get("pkt_include_cover", False))
+    cov_mode = st.session_state.get("pkt_cover_style", "central_idea_tracker")
+    foot_mode = st.session_state.get("pkt_footer_style", "gb_01_points_stamp")
 
     # Cache compiled packet bundle so navigating between pages in the inspector is instant
     cur_lang = st.session_state.get("handout_language", "en")
