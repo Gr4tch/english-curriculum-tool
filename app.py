@@ -59,6 +59,13 @@ from src.packet_builder import (
     build_chapter_master_teacher_plan,
     build_chapter_review_and_assessment,
     build_custom_modular_packet,
+    group_sections_by_major,
+    get_page_blocks,
+    estimate_subsection_block_units,
+    estimate_page_fill_pct,
+    auto_pack_major_section_spread,
+    build_major_section_spread_pages,
+    build_packed_page_content,
 )
 from src.strategy_thumbnails import (
     ALL_STRATEGY_TILES,
@@ -1174,9 +1181,10 @@ def _render_packet_strategy_gallery(
     tiles_list: List[Dict[str, Any]],
     active_code: Optional[str],
     page_idx: int,
+    block_idx: int = 0,
     key_prefix: str = "pkt",
 ) -> None:
-    """Renders a compact 4-column visual strategy picker grid for the Packet Builder Active Page Editor."""
+    """Renders a compact 4-column visual strategy picker grid for the Packet Builder Active Page/Block Editor."""
     grid_cols_per_row = 4
     for row_start in range(0, len(tiles_list), grid_cols_per_row):
         row_tiles = tiles_list[row_start : row_start + grid_cols_per_row]
@@ -1191,7 +1199,7 @@ def _render_packet_strategy_gallery(
                     else "border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04);"
                 )
                 sel_badge_html = (
-                    '<span style="font-size: 0.66rem; font-weight: 700; color: #ffffff; background: #1e3a8a; padding: 1px 7px; border-radius: 999px; white-space: nowrap;">Active ✓</span>'
+                    '<span style="font-size: 0.66rem; font-weight: 700; color: #ffffff; background: #1e3a8a; padding: 1px 7px; border-radius: 999px; white-space: nowrap;">Active</span>'
                     if is_sel
                     else ""
                 )
@@ -1216,13 +1224,18 @@ def _render_packet_strategy_gallery(
                 btn_acc_label = f"{tile['name']} - Selected" if is_sel else f"Select {tile['name']}"
                 if st.button(
                     btn_acc_label,
-                    key=f"btn_tile_{key_prefix}_{page_idx}_{tile['code']}",
+                    key=f"btn_tile_{key_prefix}_{page_idx}_{block_idx}_{tile['code']}",
                     use_container_width=True,
                 ):
                     if "tray_pages" in st.session_state and 0 <= page_idx < len(st.session_state["tray_pages"]):
                         target_page = st.session_state["tray_pages"][page_idx]
-                        target_page["strategy_type"] = TILE_CAT_TO_STRATEGY_TYPE.get(tile["category"], "central_idea")
-                        target_page["strategy_code"] = tile["code"]
+                        new_type = TILE_CAT_TO_STRATEGY_TYPE.get(tile["category"], "central_idea")
+                        if isinstance(target_page.get("blocks"), list) and 0 <= block_idx < len(target_page["blocks"]):
+                            target_page["blocks"][block_idx]["strategy_type"] = new_type
+                            target_page["blocks"][block_idx]["strategy_code"] = tile["code"]
+                        else:
+                            target_page["strategy_type"] = new_type
+                            target_page["strategy_code"] = tile["code"]
                         st.session_state.pop("cached_modular_result", None)
                     st.rerun()
 
@@ -1269,63 +1282,42 @@ def render_language_radio(label: str, key: str, label_visibility: str = "collaps
 
 @st.dialog("Full-Size Page Preview", width="large")
 def show_page_preview_modal(p_cfg: Dict[str, Any], page_num: int):
-    """Renders a responsive, full-size modal dialog for inspecting an individual page from the Dynamic Page Tray."""
-    s_meta = p_cfg.get("section_meta", {})
-    s_code = s_meta.get("section_code", "?")
-    s_type = p_cfg.get("strategy_type", "central_idea")
-    s_strat = p_cfg.get("strategy_code", "ci_01_subheading_gist")
-    is_scaf = bool(p_cfg.get("is_scaffolded", False))
-    raw_md = p_cfg.get("raw_passage_md", "")
+    """Renders a responsive, full-size modal dialog for inspecting an individual packed or standalone page."""
+    p_blocks = get_page_blocks(p_cfg)
+    cur_lang = st.session_state.get("handout_language", "en")
+    foot_mode = st.session_state.get("footer_style_select", "gb_01_points_stamp")
+    any_scaf = any(bool(b.get("is_scaffolded", False)) for b in p_blocks)
 
-    tile = get_tile_by_code(s_strat)
-    strat_name = tile["name"] if tile else s_strat.replace("_", " ").title()
+    rendered = build_packed_page_content(
+        page_cfg=p_cfg,
+        footer_mode=foot_mode,
+        lang=cur_lang,
+    )
+    page_title = rendered.get("page_title", f"Page {page_num}")
+    page_sub = rendered.get("page_subtitle", "")
+    side = p_cfg.get("spread_side", "")
+    side_lbl = " • Left Page" if (p_cfg.get("page_mode") == "packed" and side == "left") else (" • Right Page" if (p_cfg.get("page_mode") == "packed" and side == "right") else "")
 
     m_hdr1, m_hdr2 = st.columns([2.0, 1.2])
     with m_hdr1:
+        ed_badge = '<span class="badge-pill badge-scaf" style="font-size: 0.72rem;">Includes Scaffolded</span>' if any_scaf else '<span class="badge-pill badge-gray" style="font-size: 0.72rem;">Standard Edition</span>'
         render_clean_html(
             f"""
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
-                <span class="badge-pill" style="font-size: 0.85rem; padding: 0.22rem 0.65rem; background: #dbeafe; color: #1e3a8a;">Page {page_num}: Sec {s_code}</span>
-                <span style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">{strat_name}</span>
-                {'<span class="badge-pill badge-scaf" style="font-size: 0.72rem;">Scaffolded Edition</span>' if is_scaf else '<span class="badge-pill badge-gray" style="font-size: 0.72rem;">Standard Edition</span>'}
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+                <span class="badge-pill" style="font-size: 0.85rem; padding: 0.22rem 0.65rem; background: #dbeafe; color: #1e3a8a;">Page {page_num}: {page_title}{side_lbl}</span>
+                <span style="font-size: 0.96rem; font-weight: 700; color: #0f172a;">{page_sub}</span>
+                {ed_badge}
             </div>
             """
         )
     with m_hdr2:
         render_language_radio("Language", key=f"modal_lang_toggle_{page_num}", label_visibility="collapsed")
 
-    try:
-        handout = build_standalone_strategy_handout(
-            section_meta=s_meta,
-            strategy_category=s_type,
-            strategy_code=s_strat,
-            markdown_text=raw_md,
-            is_scaffolded=is_scaf,
-            lang=st.session_state.get("handout_language", "en"),
-            selected_paragraphs=p_cfg.get("selected_paragraphs"),
-            cloze_density=p_cfg.get("cloze_density", "standard"),
-        )
-    except TypeError:
-        importlib.reload(src.packet_builder)
-        handout = src.packet_builder.build_standalone_strategy_handout(
-            section_meta=s_meta,
-            strategy_category=s_type,
-            strategy_code=s_strat,
-            markdown_text=raw_md,
-            is_scaffolded=is_scaf,
-            lang=st.session_state.get("handout_language", "en"),
-            selected_paragraphs=p_cfg.get("selected_paragraphs"),
-            cloze_density=p_cfg.get("cloze_density", "standard"),
-        )
-
-    std_md = handout["student_scaffolded_md" if is_scaf else "student_standard_md"]
-    ex_md = handout["exemplar_md"]
-
-    std_html = format_booklet_for_web(std_md)
-    ex_html = format_booklet_for_web(ex_md)
+    std_html = format_booklet_for_web(rendered["student_md"])
+    ex_html = format_booklet_for_web(rendered["teacher_md"])
 
     tab_std, tab_ex = st.tabs([
-        f"Student Handout ({'Scaffolded' if is_scaf else 'Standard'})",
+        "Student Handout Preview",
         "Teacher Answer Key & Exemplar",
     ])
     with tab_std:
@@ -1658,34 +1650,109 @@ elif st.session_state["nav_view"] == "packet":
             st.session_state["authenticated"] = False
             st.rerun()
 
-    # Initialize Page Tray state if not present
-    if "tray_pages" not in st.session_state:
-        # Default start: 2-page section spread for first section in active chapter
-        default_sec = ch_sections[0] if ch_sections else None
-        if default_sec:
-            sec_p = resolve_file_path(default_sec.get("md_file"))
-            sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-            st.session_state["tray_pages"] = [
-                {
-                    "section_meta": default_sec,
+    # Group active chapter's subsections into Major Sections (e.g., Sec 1: 1.1–1.4, Sec 2: 2.1–2.4)
+    major_groups = group_sections_by_major(ch_sections)
+    major_keys_avail = [g["major_key"] for g in major_groups]
+    major_group_map = {g["major_key"]: g for g in major_groups}
+
+    def _normalize_session_tray():
+        raw_list = st.session_state.get("tray_pages") or []
+        normed = []
+        for p in raw_list:
+            if isinstance(p, dict) and isinstance(p.get("blocks"), list) and p["blocks"]:
+                normed.append(p)
+            elif isinstance(p, dict) and p.get("section_meta"):
+                normed.append({
+                    "page_mode": "standalone",
+                    "spread_id": "",
+                    "spread_side": "left",
+                    "major_section": "",
+                    "blocks": get_page_blocks(p),
+                })
+        st.session_state["tray_pages"] = normed
+
+    def _build_major_spread(major_key: str) -> List[Dict[str, Any]]:
+        grp = major_group_map.get(major_key) or (major_groups[0] if major_groups else None)
+        if not grp:
+            return []
+        return build_major_section_spread_pages(
+            sections_in_major=grp["sections"],
+            chapter_num=selected_ch_num,
+            major_key=grp["major_key"],
+            resolve_md_fn=resolve_file_path,
+            is_scaffolded=False,
+        )
+
+    def _build_chapter_spreads() -> List[Dict[str, Any]]:
+        all_pages: List[Dict[str, Any]] = []
+        for grp in major_groups:
+            all_pages.extend(
+                build_major_section_spread_pages(
+                    sections_in_major=grp["sections"],
+                    chapter_num=selected_ch_num,
+                    major_key=grp["major_key"],
+                    resolve_md_fn=resolve_file_path,
+                    is_scaffolded=False,
+                )
+            )
+        return all_pages
+
+    def _build_standalone_section_pages(sec_target: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        if not sec_target:
+            return []
+        sec_p = resolve_file_path(sec_target.get("md_file"))
+        sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
+        return [
+            {
+                "page_mode": "standalone",
+                "spread_id": "",
+                "spread_side": "left",
+                "major_section": "",
+                "blocks": [{
+                    "section_meta": sec_target,
                     "strategy_type": "reading_organizer",
                     "strategy_code": "read_01_cause_effect",
                     "is_scaffolded": False,
                     "raw_passage_md": sec_md,
-                },
-                {
-                    "section_meta": default_sec,
+                    "cloze_density": "standard",
+                    "selected_paragraphs": None,
+                }],
+            },
+            {
+                "page_mode": "standalone",
+                "spread_id": "",
+                "spread_side": "right",
+                "major_section": "",
+                "blocks": [{
+                    "section_meta": sec_target,
                     "strategy_type": "central_idea",
                     "strategy_code": "ci_01_subheading_gist",
                     "is_scaffolded": False,
                     "raw_passage_md": sec_md,
-                },
-            ]
-        else:
-            st.session_state["tray_pages"] = []
+                    "cloze_density": "standard",
+                    "selected_paragraphs": None,
+                }],
+            },
+        ]
+
+    # Initialize Page Tray state if not present (Default: 2-Page Major-Section Spread for Section 1)
+    if "tray_pages" not in st.session_state or st.session_state.get("tray_chapter_num") != selected_ch_num:
+        first_mkey = major_keys_avail[0] if major_keys_avail else "1"
+        st.session_state["tray_pages"] = _build_major_spread(first_mkey)
+        st.session_state["tray_chapter_num"] = selected_ch_num
+        st.session_state["active_tray_idx"] = 0
+        st.session_state["active_block_idx"] = 0
+        st.session_state["selected_major_key"] = first_mkey
+        st.session_state["packet_scope_radio"] = "Major Section Spread (2 Pages)"
+        st.session_state["include_cover_toggle"] = False
+        st.session_state.pop("cached_modular_result", None)
+    else:
+        _normalize_session_tray()
 
     if "include_cover_toggle" not in st.session_state:
         st.session_state["include_cover_toggle"] = False
+    if "selected_major_key" not in st.session_state or st.session_state["selected_major_key"] not in major_group_map:
+        st.session_state["selected_major_key"] = major_keys_avail[0] if major_keys_avail else "1"
 
     tray_pages = st.session_state.get("tray_pages") or []
     st.session_state["tray_pages"] = tray_pages
@@ -1699,277 +1766,200 @@ elif st.session_state["nav_view"] == "packet":
     st.session_state["active_tray_idx"] = raw_tray_idx
     active_idx = raw_tray_idx
 
-    # ── Step 1: Packet Scope & Mode Presets ──
-    st.markdown("#### Step 1: Packet Scope & Mode Presets")
+    # Clamp active_block_idx within active page's blocks
+    active_page_blocks = get_page_blocks(tray_pages[active_idx]) if (tray_pages and 0 <= active_idx < len(tray_pages)) else []
+    raw_blk_idx = st.session_state.get("active_block_idx", 0)
+    if not isinstance(raw_blk_idx, int) or raw_blk_idx < 0:
+        raw_blk_idx = 0
+    if active_page_blocks and raw_blk_idx >= len(active_page_blocks):
+        raw_blk_idx = len(active_page_blocks) - 1
+    elif not active_page_blocks:
+        raw_blk_idx = 0
+    st.session_state["active_block_idx"] = raw_blk_idx
+    active_block_idx = raw_blk_idx
+
+    # ── Step 1: Packet Scope & Spread Presets ──
+    st.markdown("#### Step 1: Packet Scope & 2-Page Spread Presets")
 
     def _clear_editor_widget_states():
         for k in list(st.session_state.keys()):
-            if k.startswith("ed_page_"):
+            if k.startswith("ed_page_") or k.startswith("ed_blk_"):
                 del st.session_state[k]
+        st.session_state.pop("cached_modular_result", None)
 
-    def _apply_packet_scope(scope_name: str):
+    SCOPE_OPTIONS = [
+        "Major Section Spread (2 Pages)",
+        "Chapter Booklet (2-Page Spreads)",
+        "Standalone Pages (1 Section / Page)",
+    ]
+    if st.session_state.get("packet_scope_radio") not in SCOPE_OPTIONS:
+        st.session_state["packet_scope_radio"] = SCOPE_OPTIONS[0]
+
+    def _apply_packet_scope(scope_name: str, major_key_override: Optional[str] = None):
         _clear_editor_widget_states()
-        if scope_name == "Chapter Packet (Unit Booklet)":
-            new_pages = []
-            for s in ch_sections:
-                sec_p = resolve_file_path(s.get("md_file"))
-                sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-                new_pages.append({
-                    "section_meta": s,
-                    "strategy_type": "reading_organizer",
-                    "strategy_code": "read_01_cause_effect",
-                    "is_scaffolded": False,
-                    "raw_passage_md": sec_md,
-                })
-                new_pages.append({
-                    "section_meta": s,
-                    "strategy_type": "central_idea",
-                    "strategy_code": "ci_01_subheading_gist",
-                    "is_scaffolded": False,
-                    "raw_passage_md": sec_md,
-                })
-            st.session_state["tray_pages"] = new_pages
+        if scope_name == "Chapter Booklet (2-Page Spreads)":
+            st.session_state["tray_pages"] = _build_chapter_spreads()
             st.session_state["active_tray_idx"] = 0
+            st.session_state["active_block_idx"] = 0
             st.session_state["include_cover_toggle"] = True
-        else:
-            # Section Packet (Single Spread Focus)
-            cur_active_sec = None
+        elif scope_name == "Standalone Pages (1 Section / Page)":
+            cur_sec = None
             if tray_pages and 0 <= active_idx < len(tray_pages):
-                cur_active_sec = tray_pages[active_idx].get("section_meta")
-            sec_target = cur_active_sec or (ch_sections[0] if ch_sections else None)
-            if sec_target:
-                sec_p = resolve_file_path(sec_target.get("md_file"))
-                sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-                st.session_state["tray_pages"] = [
-                    {
-                        "section_meta": sec_target,
-                        "strategy_type": "reading_organizer",
-                        "strategy_code": "read_01_cause_effect",
-                        "is_scaffolded": False,
-                        "raw_passage_md": sec_md,
-                    },
-                    {
-                        "section_meta": sec_target,
-                        "strategy_type": "central_idea",
-                        "strategy_code": "ci_01_subheading_gist",
-                        "is_scaffolded": False,
-                        "raw_passage_md": sec_md,
-                    },
-                ]
-            else:
-                st.session_state["tray_pages"] = []
+                blks = get_page_blocks(tray_pages[active_idx])
+                if blks:
+                    cur_sec = blks[0].get("section_meta")
+            sec_target = cur_sec or (ch_sections[0] if ch_sections else None)
+            st.session_state["tray_pages"] = _build_standalone_section_pages(sec_target)
             st.session_state["active_tray_idx"] = 0
+            st.session_state["active_block_idx"] = 0
+            st.session_state["include_cover_toggle"] = False
+        else:
+            mkey = major_key_override or st.session_state.get("selected_major_key") or (major_keys_avail[0] if major_keys_avail else "1")
+            st.session_state["selected_major_key"] = mkey
+            st.session_state["tray_pages"] = _build_major_spread(mkey)
+            st.session_state["active_tray_idx"] = 0
+            st.session_state["active_block_idx"] = 0
             st.session_state["include_cover_toggle"] = False
 
     def on_packet_scope_change():
         scope = st.session_state.get("packet_scope_radio")
         _apply_packet_scope(scope)
 
-    sc_c1, sc_c2, sc_c3 = st.columns([1.1, 1.1, 0.8])
+    def on_major_section_select_change():
+        mkey = st.session_state.get("packet_major_sec_select")
+        if mkey in major_group_map:
+            st.session_state["selected_major_key"] = mkey
+            st.session_state["packet_scope_radio"] = "Major Section Spread (2 Pages)"
+            _apply_packet_scope("Major Section Spread (2 Pages)", major_key_override=mkey)
+
+    sc_c1, sc_c2, sc_c3 = st.columns([1.55, 0.95, 0.70])
     with sc_c1:
         packet_scope = st.radio(
             "Packet Scope:",
-            options=["Section Packet (Single Spread Focus)", "Chapter Packet (Unit Booklet)"],
+            options=SCOPE_OPTIONS,
             horizontal=True,
             key="packet_scope_radio",
             on_change=on_packet_scope_change,
         )
     with sc_c2:
-        creation_mode = st.radio(
-            "Configuration Mode:",
-            options=["Pre-Built Presets (Recommended)", "Start from Scratch (Blank Canvas)"],
-            horizontal=True,
-            key="packet_mode_radio",
-        )
+        if major_groups:
+            cur_mkey = st.session_state.get("selected_major_key", major_keys_avail[0])
+            m_idx = major_keys_avail.index(cur_mkey) if cur_mkey in major_keys_avail else 0
+            st.selectbox(
+                "Target Major Section:",
+                options=major_keys_avail,
+                index=m_idx,
+                format_func=lambda k: major_group_map[k]["label"],
+                key="packet_major_sec_select",
+                on_change=on_major_section_select_change,
+                help="Auto-packs all subsections in this major section onto a 2-page spread.",
+            )
     with sc_c3:
         render_language_radio("Handout Language:", key="cfg_lang_radio", label_visibility="visible")
 
-    def on_click_preset_2page():
-        _clear_editor_widget_states()
-        st.session_state["packet_scope_radio"] = "Section Packet (Single Spread Focus)"
-        _apply_packet_scope("Section Packet (Single Spread Focus)")
-
-    def on_click_preset_3page():
-        _clear_editor_widget_states()
-        sec_target = ch_sections[0] if ch_sections else None
-        if sec_target:
-            sec_p = resolve_file_path(sec_target.get("md_file"))
-            sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-            st.session_state["tray_pages"] = [
-                {
-                    "section_meta": sec_target,
-                    "strategy_type": "reading_organizer",
-                    "strategy_code": "read_01_cause_effect",
-                    "is_scaffolded": False,
-                    "raw_passage_md": sec_md,
-                },
-                {
-                    "section_meta": sec_target,
-                    "strategy_type": "central_idea",
-                    "strategy_code": "ci_01_subheading_gist",
-                    "is_scaffolded": False,
-                    "raw_passage_md": sec_md,
-                },
-                {
-                    "section_meta": sec_target,
-                    "strategy_type": "twr",
-                    "strategy_code": "twr_because_but_so",
-                    "is_scaffolded": False,
-                    "raw_passage_md": sec_md,
-                },
-            ]
-        st.session_state["active_tray_idx"] = 0
-        st.session_state["include_cover_toggle"] = False
-        st.session_state["packet_scope_radio"] = "Section Packet (Single Spread Focus)"
+    def on_click_preset_major_spread():
+        mkey = st.session_state.get("selected_major_key") or (major_keys_avail[0] if major_keys_avail else "1")
+        st.session_state["packet_scope_radio"] = "Major Section Spread (2 Pages)"
+        _apply_packet_scope("Major Section Spread (2 Pages)", major_key_override=mkey)
 
     def on_click_preset_full_unit():
-        _clear_editor_widget_states()
-        st.session_state["packet_scope_radio"] = "Chapter Packet (Unit Booklet)"
-        _apply_packet_scope("Chapter Packet (Unit Booklet)")
+        st.session_state["packet_scope_radio"] = "Chapter Booklet (2-Page Spreads)"
+        _apply_packet_scope("Chapter Booklet (2-Page Spreads)")
 
-    # Category and strategy mapping helpers
-    CAT_OPTIONS = [
-        ("Active Reading Graphic Organizer", "reading_organizer"),
-        ("Central Idea Synthesis", "central_idea"),
-        ("Critical Thinking", "critical_thinking"),
-        ("Anti-Copycat (Textbook Main Idea)", "anti_copycat"),
-        ("Writing Extension (The Writing Revolution)", "twr"),
-        ("Vocabulary Practice", "vocab"),
-        ("Section Assessment & Reading Checks", "assessment"),
-    ]
-    CAT_LABELS = [c[0] for c in CAT_OPTIONS]
-    CAT_VALUES = [c[1] for c in CAT_OPTIONS]
-    CAT_LABEL_TO_CODE = dict(CAT_OPTIONS)
-    CAT_LABEL_TO_CODE["Critical Thinking & Inference"] = "critical_thinking"
-    CAT_CODE_TO_LABEL = {v: k for k, v in CAT_OPTIONS}
+    def on_click_preset_standalone():
+        st.session_state["packet_scope_radio"] = "Standalone Pages (1 Section / Page)"
+        _apply_packet_scope("Standalone Pages (1 Section / Page)")
 
-    def get_default_strategy_for_category(cat_code: str) -> str:
-        if cat_code == "reading_organizer":
-            return READING_ORGANIZERS[0]["code"]
-        elif cat_code == "central_idea":
-            return CENTRAL_IDEA_STRATEGIES[0]["code"]
-        elif cat_code == "critical_thinking":
-            return CRITICAL_THINKING_STRATEGIES[0]["code"]
-        elif cat_code == "anti_copycat":
-            return PRINTED_MAIN_IDEA_MODES[0]["code"]
-        elif cat_code == "twr":
-            twr_sub = [t for t in OPTIONAL_TWR_STRATEGIES if t["code"] != "twr_none"]
-            return twr_sub[0]["code"] if twr_sub else "twr_because_but_so"
-        elif cat_code == "vocab":
-            return "vocab_deep_dive"
-        elif cat_code == "assessment":
-            return "section_assessment"
-        return "ci_01_subheading_gist"
+    p_c1, p_c2, p_c3 = st.columns(3)
+    with p_c1:
+        cur_m_lbl = major_group_map.get(st.session_state.get("selected_major_key", ""), {}).get("label", "Section 1")
+        st.button(
+            f"2-Page Spread: {cur_m_lbl}",
+            use_container_width=True,
+            key="preset_major_spread",
+            on_click=on_click_preset_major_spread,
+        )
+    with p_c2:
+        st.button(
+            f"Full Chapter Booklet ({len(major_groups)} Spreads + Cover)",
+            use_container_width=True,
+            key="preset_full_unit",
+            on_click=on_click_preset_full_unit,
+        )
+    with p_c3:
+        st.button(
+            "Standalone 1-Section-Per-Page",
+            use_container_width=True,
+            key="preset_standalone",
+            on_click=on_click_preset_standalone,
+        )
 
-    # Callbacks for instant, zero-lag synchronization between editor widgets and tray state
-    def on_editor_ch_change(idx: int):
-        ch_num = st.session_state.get(f"ed_page_ch_{idx}")
-        if ch_num in chapters_map and chapters_map[ch_num]["sections"]:
-            first_sec = chapters_map[ch_num]["sections"][0]
-            if "tray_pages" in st.session_state and 0 <= idx < len(st.session_state["tray_pages"]):
-                p = st.session_state["tray_pages"][idx]
-                p["section_meta"] = first_sec
-                sec_p = resolve_file_path(first_sec.get("md_file"))
-                p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-                st.session_state[f"ed_page_sec_{idx}"] = first_sec
+    # Helper: find spread partner index (Left <-> Right) for a page in tray_pages
+    def _find_spread_partner_idx(pages_list: List[Dict[str, Any]], idx: int) -> Optional[int]:
+        if not (0 <= idx < len(pages_list)):
+            return None
+        p = pages_list[idx]
+        sid = p.get("spread_id")
+        side = p.get("spread_side")
+        if p.get("page_mode") != "packed" or not sid:
+            return None
+        target_side = "right" if side == "left" else "left"
+        # Check adjacent first
+        for cand in (idx + 1, idx - 1):
+            if 0 <= cand < len(pages_list):
+                cp = pages_list[cand]
+                if cp.get("spread_id") == sid and cp.get("spread_side") == target_side:
+                    return cand
+        for j, cp in enumerate(pages_list):
+            if j != idx and cp.get("spread_id") == sid and cp.get("spread_side") == target_side:
+                return j
+        return None
 
-    def on_editor_sec_change(idx: int):
-        sec_obj = st.session_state.get(f"ed_page_sec_{idx}")
-        if sec_obj and "tray_pages" in st.session_state and 0 <= idx < len(st.session_state["tray_pages"]):
-            p = st.session_state["tray_pages"][idx]
-            p["section_meta"] = sec_obj
-            sec_p = resolve_file_path(sec_obj.get("md_file"))
-            p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-
-    def on_editor_cat_change(idx: int):
-        cat_label = st.session_state.get(f"ed_page_cat_{idx}")
-        cat_code = CAT_LABEL_TO_CODE.get(cat_label, "central_idea")
-        if "tray_pages" in st.session_state and 0 <= idx < len(st.session_state["tray_pages"]):
-            p = st.session_state["tray_pages"][idx]
-            p["strategy_type"] = cat_code
-            default_strat = get_default_strategy_for_category(cat_code)
-            p["strategy_code"] = default_strat
-            st.session_state[f"ed_page_strat_{idx}"] = default_strat
-
-    def on_editor_strat_change(idx: int):
-        strat_code = st.session_state.get(f"ed_page_strat_{idx}")
-        if strat_code and "tray_pages" in st.session_state and 0 <= idx < len(st.session_state["tray_pages"]):
-            st.session_state["tray_pages"][idx]["strategy_code"] = strat_code
-
-    def on_editor_scaf_change(idx: int):
-        scaf = st.session_state.get(f"ed_page_scaf_{idx}", False)
-        if "tray_pages" in st.session_state and 0 <= idx < len(st.session_state["tray_pages"]):
-            st.session_state["tray_pages"][idx]["is_scaffolded"] = bool(scaf)
-
-    # If Pre-Built Presets is selected, offer 1-click preset buttons
-    if creation_mode == "Pre-Built Presets (Recommended)":
-        st.caption("Apply a pre-configured pedagogical structure to your dynamic page tray:")
-        p_c1, p_c2, p_c3 = st.columns(3)
-
-        with p_c1:
-            st.button(
-                "Quick 2-Page Section Spread",
-                use_container_width=True,
-                key="preset_2page",
-                on_click=on_click_preset_2page,
-            )
-
-        with p_c2:
-            st.button(
-                "3-Page Complete Lesson",
-                use_container_width=True,
-                key="preset_3page",
-                on_click=on_click_preset_3page,
-            )
-
-        with p_c3:
-            st.button(
-                "Full Chapter Unit Booklet",
-                use_container_width=True,
-                key="preset_full_unit",
-                on_click=on_click_preset_full_unit,
-            )
-
-    # ── Zero-Lag Pre-Render Synchronization ──
-    # Ensure active page in tray_pages reflects any updated editor widget values BEFORE rendering tray tiles
-    if tray_pages and 0 <= active_idx < len(tray_pages):
-        cur_p = tray_pages[active_idx]
-        if f"ed_page_sec_{active_idx}" in st.session_state:
-            w_sec = st.session_state[f"ed_page_sec_{active_idx}"]
-            if w_sec and w_sec != cur_p.get("section_meta"):
-                cur_p["section_meta"] = w_sec
-                sec_p = resolve_file_path(w_sec.get("md_file"))
-                cur_p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-        if f"ed_page_scaf_{active_idx}" in st.session_state:
-            cur_p["is_scaffolded"] = bool(st.session_state[f"ed_page_scaf_{active_idx}"])
-
-    # ── Step 2: Dynamic Horizontal Page Tray with Live Preview Tiles ──
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    # Re-read tray_pages in case a callback updated it
+    tray_pages = st.session_state.get("tray_pages") or []
     total_pages = len(tray_pages)
-    total_sheets = (total_pages + 1) // 2
+    if tray_pages and active_idx >= total_pages:
+        active_idx = total_pages - 1
+        st.session_state["active_tray_idx"] = active_idx
+
+    # ── Step 2: Dynamic Horizontal Spread & Page Tray ──
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    include_cov_now = bool(st.session_state.get("include_cover_toggle", False) and total_pages >= 2)
+    total_with_cover = total_pages + (1 if include_cov_now else 0)
+    total_sheets = (total_with_cover + 1) // 2
 
     t_head_c1, t_head_c2 = st.columns([2.3, 1.7])
     with t_head_c1:
-        st.markdown("#### Step 2: Dynamic Page Tray — Live Preview & Configure Every Page")
-        st.caption("Click any page tile below to edit its section spread and strategy. If a page is already active, clicking it again opens the full-size preview modal.")
+        st.markdown("#### Step 2: Dynamic Spread & Page Tray — Live Preview & Pack Subsections")
+        st.caption("Subsections inside the same major section share a 2-page spread. Click any page tile to edit its subsection blocks; click the active tile again for a full-size preview.")
     with t_head_c2:
         if total_pages > 4:
             jp_prev, jp_sel, jp_next = st.columns([0.6, 2.2, 0.6])
             with jp_prev:
                 if st.button("◀", key="btn_tray_prev_quick", help="Previous Page", disabled=(active_idx == 0), use_container_width=True):
                     st.session_state["active_tray_idx"] = max(0, active_idx - 1)
+                    st.session_state["active_block_idx"] = 0
                     st.rerun()
             with jp_sel:
                 def on_tray_jump_change():
                     val = st.session_state.get("tray_jump_selector")
                     if isinstance(val, int) and 0 <= val < len(st.session_state.get("tray_pages", [])):
                         st.session_state["active_tray_idx"] = val
+                        st.session_state["active_block_idx"] = 0
+
+                def _fmt_tray_jump(idx: int) -> str:
+                    pg = tray_pages[idx]
+                    blks = get_page_blocks(pg)
+                    codes = ", ".join(str(b.get("section_meta", {}).get("section_code", "?")) for b in blks)
+                    side_t = "Left" if pg.get("spread_side") == "left" else "Right"
+                    mode_t = f" ({side_t})" if pg.get("page_mode") == "packed" else ""
+                    return f"Page {idx+1}{mode_t}: Sec {codes}"
 
                 st.session_state["tray_jump_selector"] = active_idx
                 st.selectbox(
                     "Quick Jump:",
                     options=list(range(total_pages)),
-                    format_func=lambda idx: f"Page {idx+1}: Sec {tray_pages[idx]['section_meta'].get('section_code', '?')} ({tray_pages[idx].get('strategy_code', '').replace('_', ' ').title()[:16]})",
+                    format_func=_fmt_tray_jump,
                     key="tray_jump_selector",
                     on_change=on_tray_jump_change,
                     label_visibility="collapsed",
@@ -1977,62 +1967,95 @@ elif st.session_state["nav_view"] == "packet":
             with jp_next:
                 if st.button("▶", key="btn_tray_next_quick", help="Next Page", disabled=(active_idx >= total_pages - 1), use_container_width=True):
                     st.session_state["active_tray_idx"] = min(total_pages - 1, active_idx + 1)
+                    st.session_state["active_block_idx"] = 0
                     st.rerun()
 
-    total_pages = len(tray_pages)
-    total_sheets = (total_pages + 1) // 2
-
-    # Render horizontal sequence of live preview tiles
+    # Render horizontal sequence of live page preview tiles
     tray_cols = st.columns(total_pages + 1 if total_pages > 0 else 1)
     preview_modal_target = None
 
     for i, p in enumerate(tray_pages):
         with tray_cols[i]:
             is_active = (i == active_idx)
-            s_meta = p.get("section_meta", {})
-            s_code = s_meta.get("section_code", "?")
-            s_strat = p.get("strategy_code", "")
-            tile_match = get_tile_by_code(s_strat)
-            s_name = tile_match["name"] if tile_match else s_strat.replace("_", " ").title()
-            is_scaf = p.get("is_scaffolded", False)
-            scaf_badge = '<span class="badge-pill badge-scaf" style="font-size: 0.65rem; padding: 1px 5px; margin-left: 0.25rem;">Scaffolded</span>' if is_scaf else ''
-            clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", tile_match["thumbnail_svg"].strip())) if tile_match else ""
+            p_blocks = get_page_blocks(p)
+            n_blks = len(p_blocks)
+            p_mode = p.get("page_mode", "standalone")
+            p_side = p.get("spread_side", "left")
+            sec_codes_list = [str(b.get("section_meta", {}).get("section_code", "?")) for b in p_blocks]
+            codes_disp = ", ".join(sec_codes_list) if len(sec_codes_list) <= 3 else f"{sec_codes_list[0]}–{sec_codes_list[-1]}"
+            _, _, fill_pct = estimate_page_fill_pct(p)
+            fill_clamped = min(100, max(8, fill_pct))
+            fill_color = "#10b981" if fill_pct <= 92 else ("#f59e0b" if fill_pct <= 106 else "#ef4444")
+
+            if p_mode == "packed":
+                side_pill = "Left Pg" if p_side == "left" else "Right Pg"
+            else:
+                side_pill = "Standalone"
 
             if is_active:
-                status_pill = '<span class="badge-pill" style="font-size: 0.68rem; padding: 2px 7px; background: #1e3a8a; color: #ffffff; font-weight: 700;">Editing • Zoom</span>'
+                status_pill = '<span class="badge-pill" style="font-size: 0.65rem; padding: 2px 6px; background: #1e3a8a; color: #ffffff; font-weight: 700;">Editing</span>'
             else:
-                status_pill = f'<span class="badge-pill badge-gray" style="font-size: 0.68rem; padding: 2px 7px;">Page {i+1}</span>'
+                status_pill = f'<span class="badge-pill badge-gray" style="font-size: 0.65rem; padding: 2px 6px;">{side_pill}</span>'
+
+            # Build miniature visual mockup: single SVG thumbnail for 1 block, stacked mini-cards for 2+ blocks
+            if n_blks == 1:
+                b0 = p_blocks[0]
+                t_match = get_tile_by_code(b0.get("strategy_code", ""))
+                clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", t_match["thumbnail_svg"].strip())) if t_match else ""
+                b0_name = t_match["name"] if t_match else b0.get("strategy_code", "").replace("_", " ").title()
+                scaf_tag = '<span class="badge-pill badge-scaf" style="font-size: 0.62rem; padding: 0px 4px; margin-left: 3px;">Scaf</span>' if b0.get("is_scaffolded") else ""
+                sub_line_html = f"{b0_name} {scaf_tag}"
+                mockup_inner_html = clean_thumb
+            else:
+                mini_cards = []
+                for b in p_blocks:
+                    bc = str(b.get("section_meta", {}).get("section_code", "?"))
+                    tm = get_tile_by_code(b.get("strategy_code", ""))
+                    bn = tm["name"] if tm else b.get("strategy_code", "").replace("_", " ").title()
+                    accent = "#d97706" if b.get("is_scaffolded") else "#1e3a8a"
+                    mini_cards.append(
+                        f'<div style="width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid {accent}; border-radius: 3px; padding: 3px 5px; box-sizing: border-box; text-align: left;">'
+                        f'<div style="font-size: 0.66rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sec {bc} &bull; {bn}</div>'
+                        f'<div style="height: 2px; background: #cbd5e1; border-radius: 1px; margin-top: 2px; width: 82%;"></div>'
+                        f'</div>'
+                    )
+                sub_line_html = f"{n_blks} Sections Stacked ({fill_pct}% fit)"
+                mockup_inner_html = f'<div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 3px;">{"".join(mini_cards)}</div>'
 
             card_border = "border: 2.5px solid #1e3a8a; background: #f0f7ff;" if is_active else "border: 1.5px solid #cbd5e1; background: #ffffff;"
             card_shadow = "box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);" if is_active else "box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-            header_pr = "28px" if len(tray_pages) > 1 else "0px"
+            header_pr = "26px" if len(tray_pages) > 1 else "0px"
 
-            tile_html = f"""
-            <div class="tray-preview-card {'tray-preview-active' if is_active else ''}" style="{card_border} {card_shadow}">
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; padding-right: {header_pr};">
-                        <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">Page {i+1}: Sec {s_code}</span>
-                        {status_pill}
-                    </div>
-                    <div style="font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        {s_name} {scaf_badge}
-                    </div>
-                    <div class="tray-sheet-mockup">
-                        {clean_thumb}
-                    </div>
-                </div>
-                <div style="font-size: 0.70rem; color: #64748b; text-align: center; margin-top: 0.2rem;">
-                    {'Click again to open full preview' if is_active else 'Click to edit this page'}
-                </div>
-            </div>
-            """
+            tile_html = (
+                f'<div class="tray-preview-card {"tray-preview-active" if is_active else ""}" style="{card_border} {card_shadow}">'
+                f'<div>'
+                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; padding-right: {header_pr};">'
+                f'<span style="font-size: 0.84rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pg {i+1}: Sec {codes_disp}</span>'
+                f'{status_pill}'
+                f'</div>'
+                f'<div style="font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">'
+                f'{sub_line_html}'
+                f'</div>'
+                f'<div class="tray-sheet-mockup">'
+                f'{mockup_inner_html}'
+                f'</div>'
+                f'<div style="width: 100%; height: 4px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 3px;">'
+                f'<div style="width: {fill_clamped}%; height: 100%; background: {fill_color};"></div>'
+                f'</div>'
+                f'</div>'
+                f'<div style="font-size: 0.68rem; color: #64748b; text-align: center; margin-top: 0.2rem;">'
+                f'{"Click again for full preview" if is_active else "Click to edit page"}'
+                f'</div>'
+                f'</div>'
+            )
             render_clean_html(tile_html)
 
             # 1. Full-tile button overlay (two-state click)
-            tile_acc_label = f"Page {i+1}: {s_name} ({'Active - Click to Zoom' if is_active else 'Click to Edit'})"
+            tile_acc_label = f"Page {i+1}: Sec {codes_disp} ({'Active - Click to Zoom' if is_active else 'Click to Edit'})"
             if st.button(tile_acc_label, key=f"btn_tray_tile_{i}", use_container_width=True):
                 if i != active_idx:
                     st.session_state["active_tray_idx"] = i
+                    st.session_state["active_block_idx"] = 0
                     st.rerun()
                 else:
                     preview_modal_target = (p, i + 1)
@@ -2043,162 +2066,403 @@ elif st.session_state["nav_view"] == "packet":
                     _clear_editor_widget_states()
                     tray_pages.pop(i)
                     st.session_state["active_tray_idx"] = max(0, min(active_idx, len(tray_pages) - 1))
+                    st.session_state["active_block_idx"] = 0
                     st.rerun()
 
-    # "+ Add Page" Slot
+    # "+ Add Spread / Page" Slot at end of tray
     with tray_cols[-1 if total_pages > 0 else 0]:
-        add_card_html = """
-        <div class="tray-add-card">
-            <div style="font-size: 1.6rem; font-weight: 700; color: #1e3a8a; line-height: 1; margin-bottom: 0.35rem;">+</div>
-            <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Add New Page</div>
-            <div style="font-size: 0.74rem; color: #64748b; line-height: 1.35;">Append another section spread to packet</div>
-        </div>
-        """
+        add_card_html = (
+            '<div class="tray-add-card">'
+            '<div style="font-size: 1.55rem; font-weight: 700; color: #1e3a8a; line-height: 1; margin-bottom: 0.35rem;">+</div>'
+            '<div style="font-size: 0.86rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Add Major Spread</div>'
+            '<div style="font-size: 0.72rem; color: #64748b; line-height: 1.35;">Append next 2-page major section spread</div>'
+            '</div>'
+        )
         render_clean_html(add_card_html)
-        if st.button("+ Add Page", key="btn_add_tray_page", use_container_width=True):
+        if st.button("+ Add Major Spread", key="btn_add_tray_page", use_container_width=True):
+            _clear_editor_widget_states()
+            used_majors = {p.get("major_section") for p in tray_pages if p.get("major_section")}
+            next_mkey = next((k for k in major_keys_avail if k not in used_majors), major_keys_avail[0] if major_keys_avail else "1")
+            new_spread = _build_major_spread(next_mkey)
+            if new_spread:
+                # Give unique spread_id if major section already exists in tray
+                base_sid = new_spread[0]["spread_id"]
+                existing_sids = {p.get("spread_id") for p in tray_pages}
+                suffix = 2
+                final_sid = base_sid
+                while final_sid in existing_sids:
+                    final_sid = f"{base_sid}_v{suffix}"
+                    suffix += 1
+                for sp in new_spread:
+                    sp["spread_id"] = final_sid
+                st.session_state["tray_pages"].extend(new_spread)
+                st.session_state["active_tray_idx"] = len(st.session_state["tray_pages"]) - len(new_spread)
+                st.session_state["active_block_idx"] = 0
+            st.rerun()
+
+    # Compact secondary action row under tray: Add Standalone Page
+    add_bar_c1, add_bar_c2 = st.columns([2.6, 1.0])
+    with add_bar_c1:
+        cover_note = " (includes Front Cover for facing-page double-sided spreads)" if include_cov_now else ""
+        st.caption(f"Total Packet: {total_with_cover} pages ({total_sheets} double-sided sheets){cover_note}")
+    with add_bar_c2:
+        if st.button("+ Add Standalone Page (1 Sec)", key="btn_add_standalone_page", use_container_width=True):
             _clear_editor_widget_states()
             fallback_sec = ch_sections[0] if ch_sections else {}
-            sec_target = tray_pages[-1]["section_meta"] if tray_pages else fallback_sec
+            last_blks = get_page_blocks(tray_pages[-1]) if tray_pages else []
+            sec_target = last_blks[-1]["section_meta"] if last_blks else fallback_sec
             sec_p = resolve_file_path(sec_target.get("md_file"))
             sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
             st.session_state["tray_pages"].append({
-                "section_meta": sec_target,
-                "strategy_type": "central_idea",
-                "strategy_code": "ci_01_subheading_gist",
-                "is_scaffolded": False,
-                "raw_passage_md": sec_md,
+                "page_mode": "standalone",
+                "spread_id": "",
+                "spread_side": "left",
+                "major_section": "",
+                "blocks": [{
+                    "section_meta": sec_target,
+                    "strategy_type": "central_idea",
+                    "strategy_code": "ci_01_subheading_gist",
+                    "is_scaffolded": False,
+                    "raw_passage_md": sec_md,
+                    "cloze_density": "standard",
+                    "selected_paragraphs": None,
+                }],
             })
             st.session_state["active_tray_idx"] = len(st.session_state["tray_pages"]) - 1
+            st.session_state["active_block_idx"] = 0
             st.rerun()
 
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
-    # ── Active Page Editor Container ──
+    # ── Active Page & Subsection Block Editor Container ──
     if tray_pages and 0 <= active_idx < len(tray_pages):
         active_p = tray_pages[active_idx]
+        active_blocks = get_page_blocks(active_p)
+        active_p["blocks"] = active_blocks
+        if active_block_idx >= len(active_blocks):
+            active_block_idx = max(0, len(active_blocks) - 1)
+            st.session_state["active_block_idx"] = active_block_idx
+
+        partner_idx = _find_spread_partner_idx(tray_pages, active_idx)
+        is_packed_spread = (active_p.get("page_mode") == "packed" and partner_idx is not None)
+        cur_side = active_p.get("spread_side", "left")
+        _, _, cur_fill_pct = estimate_page_fill_pct(active_p)
 
         with st.container(border=True):
-            cur_strat_code = active_p.get("strategy_code", "ci_01_subheading_gist")
-            cur_tile_obj = get_tile_by_code(cur_strat_code)
-            cur_strat_display = cur_tile_obj["name"] if cur_tile_obj else cur_strat_code.replace("_", " ").title()
-
+            # Header bar for active page
+            side_desc = "Left Page (with Name/Date Header)" if (active_p.get("page_mode") == "packed" and cur_side == "left") else ("Right Page (No Name Header)" if active_p.get("page_mode") == "packed" else "Standalone Full Page")
+            fill_badge_bg = "#dcfce7" if cur_fill_pct <= 92 else ("#fef3c7" if cur_fill_pct <= 106 else "#fee2e2")
+            fill_badge_fg = "#166534" if cur_fill_pct <= 92 else ("#92400e" if cur_fill_pct <= 106 else "#991b1b")
             render_clean_html(
                 f"""
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem;">
                     <span style="font-size: 1.05rem; font-weight: 700; color: #1e3a8a;">
                         Editing Page {active_idx + 1} of {total_pages}
                     </span>
-                    <span class="badge-pill badge-gray">Total Packet: {total_pages} pgs ({total_sheets} sheets)</span>
-                    <span class="badge-pill" style="background: #dbeafe; color: #1e3a8a;">Strategy: {cur_strat_display}</span>
+                    <span class="badge-pill badge-gray">{side_desc}</span>
+                    <span class="badge-pill" style="background: {fill_badge_bg}; color: {fill_badge_fg};">Est. Page Fit: {cur_fill_pct}%</span>
                 </div>
                 """
             )
 
-            # ── Compact Top Bar: Chapter, Section Spread & Scaffolded Toggle ──
-            ed_c1, ed_c2, ed_c3 = st.columns([1.15, 1.35, 1.0])
+            # Spread Balance Bar (when part of a 2-page spread)
+            if is_packed_spread and partner_idx is not None:
+                left_idx = active_idx if cur_side == "left" else partner_idx
+                right_idx = partner_idx if cur_side == "left" else active_idx
+                left_pg = tray_pages[left_idx]
+                right_pg = tray_pages[right_idx]
+                l_codes = ", ".join(str(b["section_meta"].get("section_code", "?")) for b in get_page_blocks(left_pg))
+                r_codes = ", ".join(str(b["section_meta"].get("section_code", "?")) for b in get_page_blocks(right_pg))
+                _, _, l_pct = estimate_page_fill_pct(left_pg)
+                _, _, r_pct = estimate_page_fill_pct(right_pg)
 
-            with ed_c1:
-                cur_page_ch = active_p["section_meta"].get("chapter_num", selected_ch_num)
-                ch_choice = st.selectbox(
-                    "Chapter:",
-                    options=sorted_chapter_nums,
-                    index=sorted_chapter_nums.index(cur_page_ch) if cur_page_ch in sorted_chapter_nums else 0,
-                    format_func=lambda n: f"Chapter {n:02d}: Declaration of Independence (Primary Source)" if (n == 18 or "Declaration" in chapters_map[n]['chapter_title']) else f"Chapter {n:02d}: {chapters_map[n]['chapter_title']}",
-                    key=f"ed_page_ch_{active_idx}",
-                    on_change=on_editor_ch_change,
-                    args=(active_idx,),
-                )
-            with ed_c2:
-                avail_secs = chapters_map[ch_choice]["sections"]
-                cur_sec_code = str(active_p["section_meta"].get("section_code", ""))
-                sec_indices = [str(s["section_code"]) for s in avail_secs]
-                sec_default_idx = sec_indices.index(cur_sec_code) if cur_sec_code in sec_indices else 0
-
-                sec_choice = st.selectbox(
-                    "Section Spread:",
-                    options=avail_secs,
-                    index=sec_default_idx,
-                    format_func=lambda s: f"Sec. {s['section_code']}: {s['title']} (pp. {s['printed_pages']})",
-                    key=f"ed_page_sec_{active_idx}",
-                    on_change=on_editor_sec_change,
-                    args=(active_idx,),
-                )
-                active_p["section_meta"] = sec_choice
-                sec_p = resolve_file_path(sec_choice.get("md_file"))
-                active_p["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
-
-            with ed_c3:
-                st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
-                scaf_checked = st.checkbox(
-                    "Scaffolded Support Edition",
-                    value=active_p.get("is_scaffolded", False),
-                    key=f"ed_page_scaf_{active_idx}",
-                    on_change=on_editor_scaf_change,
-                    args=(active_idx,),
-                    help="Adds sentence starters, word banks, and paragraph frames for this page.",
-                )
-                active_p["is_scaffolded"] = scaf_checked
-
-            sel_strat = active_p.get("strategy_code", "ci_01_subheading_gist")
-            is_doi_ed = (ch_choice == 18 or str(sec_choice.get("section_code", "")).upper() == "DOI")
-            if is_doi_ed and sel_strat == "read_06_whole_section_cloze":
-                cur_doi_ed = active_p.get("selected_paragraphs", [1, 2])
-                is_es_ed = (st.session_state.get("handout_language") == "es")
-                opt_dict_ed = {item[0]: item for item in (DOI_PARAGRAPH_OPTIONS_ES if is_es_ed else DOI_PARAGRAPH_OPTIONS)}
-                def format_doi_ed(num: int) -> str:
-                    item = opt_dict_ed.get(num)
-                    return f"{item[1]} — \"{item[2][:50]}...\"" if item else f"¶{num}"
-                doi_ed_sel = st.multiselect(
-                    "Selected Declaration Paragraphs to Include (1–3 = 1 page, 4+ = 2 pages):" if not is_es_ed else "Párrafos seleccionados de la Declaración (1–3 = 1 pág., 4+ = 2 págs.):",
-                    options=list(range(1, 33)),
-                    default=cur_doi_ed,
-                    format_func=format_doi_ed,
-                    key=f"ed_page_doi_paras_{active_idx}",
-                )
-                active_p["selected_paragraphs"] = sorted(doi_ed_sel) if doi_ed_sel else [1, 2]
-
-            if sel_strat == "read_06_whole_section_cloze":
-                cur_density = active_p.get("cloze_density", "standard")
-                is_doi_ed_short = is_doi_ed and len(active_p.get("selected_paragraphs", [1, 2])) <= 3
-                if not is_doi_ed_short:
-                    ed_density_opts = ["Standard (20 Blanks)", "Intensive (40 Blanks)"]
-                    ed_sel_density = st.radio(
-                        "CLOZE Blank Density:",
-                        options=ed_density_opts,
-                        index=0 if cur_density == "standard" else 1,
-                        horizontal=True,
-                        key=f"ed_page_cloze_density_{active_idx}",
+                sb_c1, sb_c2 = st.columns([2.6, 1.0])
+                with sb_c1:
+                    render_clean_html(
+                        f'<div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.42rem 0.70rem; font-size: 0.80rem; color: #334155;">'
+                        f'<b>2-Page Spread Balance:</b> Page {left_idx + 1} (Left): <b>Sec {l_codes}</b> ({l_pct}%) &nbsp;|&nbsp; '
+                        f'Page {right_idx + 1} (Right): <b>Sec {r_codes}</b> ({r_pct}%)'
+                        f'</div>'
                     )
-                    active_p["cloze_density"] = "intensive" if "Intensive" in ed_sel_density else "standard"
-                else:
-                    active_p["cloze_density"] = "standard"
+                with sb_c2:
+                    if st.button("Auto-Balance Spread", key=f"btn_autobal_{active_idx}", use_container_width=True, help="Automatically rebalance subsections across Page 1 and Page 2 by estimated length."):
+                        _clear_editor_widget_states()
+                        combined = get_page_blocks(left_pg) + get_page_blocks(right_pg)
+                        repacked = auto_pack_major_section_spread(
+                            blocks=combined,
+                            spread_id=left_pg.get("spread_id", ""),
+                            major_key=left_pg.get("major_section", ""),
+                        )
+                        if len(repacked) == 2:
+                            tray_pages[left_idx]["blocks"] = repacked[0]["blocks"]
+                            tray_pages[right_idx]["blocks"] = repacked[1]["blocks"]
+                            st.session_state["active_block_idx"] = 0
+                        st.rerun()
 
-            st.markdown("<hr style='margin: 0.55rem 0 0.65rem 0; border: none; border-top: 1px solid #e2e8f0;'/>", unsafe_allow_html=True)
+            # ── Subsection Block Selector Strip (for this page) ──
+            blk_strip_cols = st.columns(len(active_blocks) + 1)
+            for b_i, blk in enumerate(active_blocks):
+                with blk_strip_cols[b_i]:
+                    b_sec = str(blk["section_meta"].get("section_code", "?"))
+                    b_tile = get_tile_by_code(blk.get("strategy_code", ""))
+                    b_sname = b_tile["name"] if b_tile else blk.get("strategy_code", "")
+                    is_b_active = (b_i == active_block_idx)
+                    btn_type = "primary" if is_b_active else "secondary"
+                    scaf_dot = " [Scaf]" if blk.get("is_scaffolded") else ""
+                    if st.button(
+                        f"Sec {b_sec}: {b_sname}{scaf_dot}",
+                        key=f"btn_sel_blk_{active_idx}_{b_i}",
+                        type=btn_type,
+                        use_container_width=True,
+                    ):
+                        st.session_state["active_block_idx"] = b_i
+                        st.rerun()
+            with blk_strip_cols[-1]:
+                if st.button(
+                    "+ Add Subsection",
+                    key=f"btn_add_blk_{active_idx}",
+                    use_container_width=True,
+                    disabled=(len(active_blocks) >= 4),
+                    help="Stack another subsection onto this page (up to 4).",
+                ):
+                    _clear_editor_widget_states()
+                    used_codes = {str(b["section_meta"].get("section_code", "")) for b in active_blocks}
+                    next_sec = next((s for s in ch_sections if str(s.get("section_code", "")) not in used_codes), ch_sections[0] if ch_sections else active_blocks[-1]["section_meta"])
+                    sec_p = resolve_file_path(next_sec.get("md_file"))
+                    sec_md = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
+                    active_blocks.append({
+                        "section_meta": next_sec,
+                        "strategy_type": "central_idea",
+                        "strategy_code": "ci_01_subheading_gist",
+                        "is_scaffolded": False,
+                        "raw_passage_md": sec_md,
+                        "cloze_density": "standard",
+                        "selected_paragraphs": None,
+                    })
+                    active_p["page_mode"] = "packed"
+                    st.session_state["active_block_idx"] = len(active_blocks) - 1
+                    st.rerun()
 
-            # ── Visual Strategy Gallery Picker (Inline 4-Column Compact Cards) ──
-            st.markdown(f"##### Choose Strategy Layout for Page {active_idx + 1}")
-            pkt_cat_filter = st.radio(
-                "Filter Strategies by Category:",
-                options=[
-                    f"All Strategies ({len(ALL_STRATEGY_TILES)})",
-                    "Central Idea (4)",
-                    "Anti-Copycat (3)",
-                    "Active Reading (7)",
-                    "Critical Thinking (4)",
-                    "The Writing Revolution (4)",
-                    "Vocabulary & Assessment (2)",
-                ],
-                horizontal=True,
-                key="pkt_gal_cat_filter",
-                label_visibility="collapsed",
-            )
-            pkt_filtered_tiles = _filter_strategy_tiles_by_category(pkt_cat_filter)
-            _render_packet_strategy_gallery(
-                tiles_list=pkt_filtered_tiles,
-                active_code=sel_strat,
-                page_idx=active_idx,
-                key_prefix="pkt",
-            )
+            if active_blocks and 0 <= active_block_idx < len(active_blocks):
+                cur_blk = active_blocks[active_block_idx]
+                cur_b_sec_code = str(cur_blk["section_meta"].get("section_code", "?"))
+
+                # Manual Move & Reorder Action Bar for selected subsection block
+                mv_cols = st.columns([1.45, 0.85, 0.85, 0.95])
+                with mv_cols[0]:
+                    if is_packed_spread and partner_idx is not None:
+                        can_move_partner = len(active_blocks) > 1
+                        if cur_side == "left":
+                            if st.button(
+                                f"Move Sec {cur_b_sec_code} to Page {partner_idx + 1} →",
+                                key=f"btn_mv_right_{active_idx}_{active_block_idx}",
+                                disabled=not can_move_partner,
+                                use_container_width=True,
+                                help="Shift this subsection to the Right Page of the 2-page spread.",
+                            ):
+                                _clear_editor_widget_states()
+                                moved = active_blocks.pop(active_block_idx)
+                                partner_blks = get_page_blocks(tray_pages[partner_idx])
+                                partner_blks.insert(0, moved)
+                                tray_pages[partner_idx]["blocks"] = partner_blks
+                                st.session_state["active_tray_idx"] = partner_idx
+                                st.session_state["active_block_idx"] = 0
+                                st.rerun()
+                        else:
+                            if st.button(
+                                f"← Move Sec {cur_b_sec_code} to Page {partner_idx + 1}",
+                                key=f"btn_mv_left_{active_idx}_{active_block_idx}",
+                                disabled=not can_move_partner,
+                                use_container_width=True,
+                                help="Shift this subsection to the Left Page of the 2-page spread.",
+                            ):
+                                _clear_editor_widget_states()
+                                moved = active_blocks.pop(active_block_idx)
+                                partner_blks = get_page_blocks(tray_pages[partner_idx])
+                                partner_blks.append(moved)
+                                tray_pages[partner_idx]["blocks"] = partner_blks
+                                st.session_state["active_tray_idx"] = partner_idx
+                                st.session_state["active_block_idx"] = len(partner_blks) - 1
+                                st.rerun()
+                with mv_cols[1]:
+                    if st.button(
+                        "Move Up ↑",
+                        key=f"btn_blk_up_{active_idx}_{active_block_idx}",
+                        disabled=(active_block_idx == 0),
+                        use_container_width=True,
+                    ):
+                        _clear_editor_widget_states()
+                        active_blocks[active_block_idx - 1], active_blocks[active_block_idx] = (
+                            active_blocks[active_block_idx],
+                            active_blocks[active_block_idx - 1],
+                        )
+                        st.session_state["active_block_idx"] = active_block_idx - 1
+                        st.rerun()
+                with mv_cols[2]:
+                    if st.button(
+                        "Move Down ↓",
+                        key=f"btn_blk_dn_{active_idx}_{active_block_idx}",
+                        disabled=(active_block_idx >= len(active_blocks) - 1),
+                        use_container_width=True,
+                    ):
+                        _clear_editor_widget_states()
+                        active_blocks[active_block_idx + 1], active_blocks[active_block_idx] = (
+                            active_blocks[active_block_idx],
+                            active_blocks[active_block_idx + 1],
+                        )
+                        st.session_state["active_block_idx"] = active_block_idx + 1
+                        st.rerun()
+                with mv_cols[3]:
+                    if st.button(
+                        "Remove Block",
+                        key=f"btn_blk_rm_{active_idx}_{active_block_idx}",
+                        disabled=(len(active_blocks) <= 1),
+                        use_container_width=True,
+                    ):
+                        _clear_editor_widget_states()
+                        active_blocks.pop(active_block_idx)
+                        st.session_state["active_block_idx"] = max(0, active_block_idx - 1)
+                        st.rerun()
+
+                # ── Compact Top Bar: Chapter, Subsection & Scaffolded Toggle for Active Block ──
+                ed_c1, ed_c2, ed_c3 = st.columns([1.15, 1.35, 1.0])
+
+                def _on_blk_ch_change(p_i: int, b_i: int):
+                    ch_num = st.session_state.get(f"ed_blk_ch_{p_i}_{b_i}")
+                    if ch_num in chapters_map and chapters_map[ch_num]["sections"]:
+                        first_s = chapters_map[ch_num]["sections"][0]
+                        blks = get_page_blocks(st.session_state["tray_pages"][p_i])
+                        if 0 <= b_i < len(blks):
+                            blks[b_i]["section_meta"] = first_s
+                            sp = resolve_file_path(first_s.get("md_file"))
+                            blks[b_i]["raw_passage_md"] = sp.read_text(encoding="utf-8") if sp.exists() else ""
+                            st.session_state[f"ed_blk_sec_{p_i}_{b_i}"] = first_s
+                            st.session_state.pop("cached_modular_result", None)
+
+                def _on_blk_sec_change(p_i: int, b_i: int):
+                    sec_o = st.session_state.get(f"ed_blk_sec_{p_i}_{b_i}")
+                    blks = get_page_blocks(st.session_state["tray_pages"][p_i])
+                    if sec_o and 0 <= b_i < len(blks):
+                        blks[b_i]["section_meta"] = sec_o
+                        sp = resolve_file_path(sec_o.get("md_file"))
+                        blks[b_i]["raw_passage_md"] = sp.read_text(encoding="utf-8") if sp.exists() else ""
+                        st.session_state.pop("cached_modular_result", None)
+
+                def _on_blk_scaf_change(p_i: int, b_i: int):
+                    sc = bool(st.session_state.get(f"ed_blk_scaf_{p_i}_{b_i}", False))
+                    blks = get_page_blocks(st.session_state["tray_pages"][p_i])
+                    if 0 <= b_i < len(blks):
+                        blks[b_i]["is_scaffolded"] = sc
+                        st.session_state.pop("cached_modular_result", None)
+
+                with ed_c1:
+                    cur_blk_ch = cur_blk["section_meta"].get("chapter_num", selected_ch_num)
+                    ch_choice = st.selectbox(
+                        "Chapter:",
+                        options=sorted_chapter_nums,
+                        index=sorted_chapter_nums.index(cur_blk_ch) if cur_blk_ch in sorted_chapter_nums else 0,
+                        format_func=lambda n: f"Chapter {n:02d}: Declaration of Independence (Primary Source)" if (n == 18 or "Declaration" in chapters_map[n]['chapter_title']) else f"Chapter {n:02d}: {chapters_map[n]['chapter_title']}",
+                        key=f"ed_blk_ch_{active_idx}_{active_block_idx}",
+                        on_change=_on_blk_ch_change,
+                        args=(active_idx, active_block_idx),
+                    )
+                with ed_c2:
+                    avail_secs = chapters_map[ch_choice]["sections"]
+                    cur_sec_code = str(cur_blk["section_meta"].get("section_code", ""))
+                    sec_indices = [str(s["section_code"]) for s in avail_secs]
+                    sec_default_idx = sec_indices.index(cur_sec_code) if cur_sec_code in sec_indices else 0
+
+                    sec_choice = st.selectbox(
+                        "Subsection:",
+                        options=avail_secs,
+                        index=sec_default_idx,
+                        format_func=lambda s: f"Sec. {s['section_code']}: {s['title']} (pp. {s['printed_pages']})",
+                        key=f"ed_blk_sec_{active_idx}_{active_block_idx}",
+                        on_change=_on_blk_sec_change,
+                        args=(active_idx, active_block_idx),
+                    )
+                    cur_blk["section_meta"] = sec_choice
+                    sec_p = resolve_file_path(sec_choice.get("md_file"))
+                    cur_blk["raw_passage_md"] = sec_p.read_text(encoding="utf-8") if sec_p.exists() else ""
+
+                with ed_c3:
+                    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+                    scaf_checked = st.checkbox(
+                        "Scaffolded Support Edition",
+                        value=cur_blk.get("is_scaffolded", False),
+                        key=f"ed_blk_scaf_{active_idx}_{active_block_idx}",
+                        on_change=_on_blk_scaf_change,
+                        args=(active_idx, active_block_idx),
+                        help="Adds sentence starters, word banks, and paragraph frames for this subsection block.",
+                    )
+                    cur_blk["is_scaffolded"] = scaf_checked
+
+                sel_strat = cur_blk.get("strategy_code", "ci_01_subheading_gist")
+                is_doi_ed = (ch_choice == 18 or str(sec_choice.get("section_code", "")).upper() == "DOI")
+                is_packed_slot = (len(active_blocks) >= 2 or active_p.get("page_mode") == "packed")
+
+                if sel_strat == "read_06_whole_section_cloze":
+                    if is_packed_slot:
+                        st.info("Half-Page CLOZE Mode active: automatically selects core textbook paragraphs (~7–10 key blanks) so this subsection fits cleanly on the 2-page spread.")
+                    else:
+                        if is_doi_ed:
+                            cur_doi_ed = cur_blk.get("selected_paragraphs") or [1, 2]
+                            is_es_ed = (st.session_state.get("handout_language") == "es")
+                            opt_dict_ed = {item[0]: item for item in (DOI_PARAGRAPH_OPTIONS_ES if is_es_ed else DOI_PARAGRAPH_OPTIONS)}
+                            def format_doi_ed(num: int) -> str:
+                                item = opt_dict_ed.get(num)
+                                return f"{item[1]} — \"{item[2][:50]}...\"" if item else f"¶{num}"
+                            doi_ed_sel = st.multiselect(
+                                "Selected Declaration Paragraphs to Include (1–3 = 1 page, 4+ = 2 pages):" if not is_es_ed else "Párrafos seleccionados de la Declaración (1–3 = 1 pág., 4+ = 2 págs.):",
+                                options=list(range(1, 33)),
+                                default=cur_doi_ed,
+                                format_func=format_doi_ed,
+                                key=f"ed_blk_doi_paras_{active_idx}_{active_block_idx}",
+                            )
+                            cur_blk["selected_paragraphs"] = sorted(doi_ed_sel) if doi_ed_sel else [1, 2]
+
+                        cur_density = cur_blk.get("cloze_density", "standard")
+                        is_doi_ed_short = is_doi_ed and len(cur_blk.get("selected_paragraphs") or [1, 2]) <= 3
+                        if not is_doi_ed_short:
+                            ed_density_opts = ["Standard (20 Blanks)", "Intensive (40 Blanks)"]
+                            ed_sel_density = st.radio(
+                                "CLOZE Blank Density:",
+                                options=ed_density_opts,
+                                index=0 if cur_density == "standard" else 1,
+                                horizontal=True,
+                                key=f"ed_blk_cloze_density_{active_idx}_{active_block_idx}",
+                            )
+                            cur_blk["cloze_density"] = "intensive" if "Intensive" in ed_sel_density else "standard"
+                        else:
+                            cur_blk["cloze_density"] = "standard"
+
+                st.markdown("<hr style='margin: 0.55rem 0 0.65rem 0; border: none; border-top: 1px solid #e2e8f0;'/>", unsafe_allow_html=True)
+
+                # ── Visual Strategy Gallery Picker for Selected Subsection Block ──
+                st.markdown(f"##### Choose Strategy for Sec. {sec_choice['section_code']} (Page {active_idx + 1})")
+                pkt_cat_filter = st.radio(
+                    "Filter Strategies by Category:",
+                    options=[
+                        f"All Strategies ({len(ALL_STRATEGY_TILES)})",
+                        "Central Idea (4)",
+                        "Anti-Copycat (3)",
+                        "Active Reading (7)",
+                        "Critical Thinking (4)",
+                        "The Writing Revolution (4)",
+                        "Vocabulary & Assessment (2)",
+                    ],
+                    horizontal=True,
+                    key="pkt_gal_cat_filter",
+                    label_visibility="collapsed",
+                )
+                pkt_filtered_tiles = _filter_strategy_tiles_by_category(pkt_cat_filter)
+                _render_packet_strategy_gallery(
+                    tiles_list=pkt_filtered_tiles,
+                    active_code=sel_strat,
+                    page_idx=active_idx,
+                    block_idx=active_block_idx,
+                    key_prefix="pkt",
+                )
 
     # ── Step 3: Packet-Level Options (Cover & Footer) ──
     with st.expander("Packet-Level Options: Cover Page & Footer Style (Optional)", expanded=False):
@@ -2207,6 +2471,7 @@ elif st.session_state["nav_view"] == "packet":
             include_cov = st.checkbox(
                 "Include Front Cover Page (Cumulative Unit Study Guide)",
                 key="include_cover_toggle",
+                help="When printed double-sided, the Front Cover sits on Sheet 1 Front so every 2-page spread opens facing left-to-right.",
             )
             cover_style_opts = [
                 ("Central Idea Study Guide Tracker (Recommended)", "central_idea_tracker"),
@@ -2277,7 +2542,7 @@ elif st.session_state["nav_view"] == "packet_export":
             f"""
             <div style="display: flex; align-items: center; min-height: 38px; overflow: hidden;">
                 <span class="badge-pill" style="font-size: 0.82rem; padding: 0.28rem 0.65rem; margin-right: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box;">
-                    <b>Final Step:</b> Review & Export Packet &bull; Chapter {selected_ch_num:02d} ({len(tray_pages)} Pages)
+                    <b>Final Step:</b> Review & Export Packet &bull; Chapter {selected_ch_num:02d} ({len(tray_pages)} Content Pages)
                 </span>
             </div>
             """
@@ -2301,10 +2566,25 @@ elif st.session_state["nav_view"] == "packet_export":
 
     # Cache compiled packet bundle so navigating between pages in the inspector is instant
     cur_lang = st.session_state.get("handout_language", "en")
-    pkt_cache_key = (
-        str([(p.get("section_meta", {}).get("section_code"), p.get("strategy_code"), p.get("is_scaffolded")) for p in tray_pages])
-        + f"_{include_cov}_{cov_mode}_{foot_mode}_{cur_lang}"
-    )
+    pkt_sig = [
+        (
+            p.get("page_mode", "standalone"),
+            p.get("spread_side", "left"),
+            tuple(
+                (
+                    b.get("section_meta", {}).get("chapter_num"),
+                    b.get("section_meta", {}).get("section_code"),
+                    b.get("strategy_code"),
+                    bool(b.get("is_scaffolded", False)),
+                    b.get("cloze_density", "standard"),
+                    tuple(b.get("selected_paragraphs") or []),
+                )
+                for b in get_page_blocks(p)
+            ),
+        )
+        for p in tray_pages
+    ]
+    pkt_cache_key = f"{pkt_sig}_{include_cov}_{cov_mode}_{foot_mode}_{cur_lang}"
     if "cached_modular_result" not in st.session_state or st.session_state.get("cached_pkt_key") != pkt_cache_key:
         with st.spinner("Compiling modular packet and rendering letter-size vector PDFs..."):
             modular_result = build_custom_modular_packet(
@@ -2326,6 +2606,7 @@ elif st.session_state["nav_view"] == "packet_export":
     total_pkt_pages = modular_result["total_pages"]
     student_pages_md = modular_result.get("student_pages_md", [])
     teacher_pages_md = modular_result.get("teacher_pages_md", [])
+    page_summaries = modular_result.get("page_summaries", [])
     has_cover = modular_result.get("has_cover", False)
 
     # Step 3: Print, Download & Google Drive Export
@@ -2379,6 +2660,11 @@ elif st.session_state["nav_view"] == "packet_export":
                             p_sec_code = modular_result["primary_section_code"]
                             p_sec_title = modular_result["primary_section_title"]
 
+                            all_tray_ch_nums = {
+                                b.get("section_meta", {}).get("chapter_num")
+                                for p in tray_pages
+                                for b in get_page_blocks(p)
+                            }
                             if is_single:
                                 target_f_id, target_f_path, _ = get_target_section_folder(
                                     drive_service,
@@ -2387,7 +2673,7 @@ elif st.session_state["nav_view"] == "packet_export":
                                     section_code=p_sec_code,
                                     section_title=p_sec_title,
                                 )
-                            elif len(set(p["section_meta"].get("chapter_num") for p in tray_pages)) == 1:
+                            elif len(all_tray_ch_nums) == 1:
                                 target_f_id, target_f_path, _ = get_target_multi_section_folder(
                                     drive_service,
                                     chapter_num=p_ch_num,
@@ -2433,19 +2719,13 @@ elif st.session_state["nav_view"] == "packet_export":
         # Build metadata labels for every page once
         insp_tile_meta = []
         for i in range(insp_pages_count):
-            if has_cover and i == 0:
+            if i < len(page_summaries):
+                ps = page_summaries[i]
+                insp_tile_meta.append((ps.get("title", f"Page {i + 1}"), ps.get("subtitle", "")))
+            elif has_cover and i == 0:
                 insp_tile_meta.append(("Cover Page", "Packet Cover"))
             else:
-                p_idx = (i - 1) if has_cover else i
-                if p_idx < len(tray_pages):
-                    p_data = tray_pages[p_idx]
-                    s_code = p_data.get("section_meta", {}).get("section_code", "?")
-                    s_strat = p_data.get("strategy_code", "")
-                    tile_match = get_tile_by_code(s_strat)
-                    tile_sub = tile_match["name"] if tile_match else s_strat.replace("_", " ").title()
-                    insp_tile_meta.append((f"Page {p_idx + 1}: Sec {s_code}", tile_sub))
-                else:
-                    insp_tile_meta.append((f"Page {i + 1}", "Handout Page"))
+                insp_tile_meta.append((f"Page {i + 1}", "Handout Page"))
 
         # Top Pinned Navigation Bar (Always visible even on 20+ page packets)
         insp_nav_c1, insp_nav_c2, insp_nav_c3 = st.columns([1.0, 3.2, 1.0])
@@ -2484,10 +2764,10 @@ elif st.session_state["nav_view"] == "packet_export":
                 render_clean_html(
                     f"""
                     <div class="inspector-tile {active_cls}">
-                        <div style="font-size: 0.80rem; font-weight: 700; color: {'#1e3a8a' if is_active else '#0f172a'}; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <div style="font-size: 0.78rem; font-weight: 700; color: {'#1e3a8a' if is_active else '#0f172a'}; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             {tile_title}
                         </div>
-                        <div style="font-size: 0.71rem; color: #475569; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">
+                        <div style="font-size: 0.70rem; color: #475569; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">
                             {tile_sub}
                         </div>
                         <div style="font-size: 0.65rem; color: {'#2563eb' if is_active else '#94a3b8'}; font-weight: 600; margin-top: 3px; white-space: nowrap;">
@@ -2513,9 +2793,8 @@ elif st.session_state["nav_view"] == "packet_export":
             tab_title_std = "Student Cover Page"
             tab_title_tch = "Teacher Packet Cover"
         else:
-            p_idx = (preview_idx - 1) if has_cover else preview_idx
-            p_is_scaf = tray_pages[p_idx].get("is_scaffolded", False) if p_idx < len(tray_pages) else False
-            edition_lbl = "Scaffolded Edition" if p_is_scaf else "Standard Edition"
+            ps_cur = page_summaries[preview_idx] if preview_idx < len(page_summaries) else {}
+            edition_lbl = "Includes Scaffolded" if ps_cur.get("is_scaffolded") else "Standard Edition"
             tab_title_std = f"Student Handout ({edition_lbl})"
             tab_title_tch = "Teacher Answer Key & Exemplar"
 

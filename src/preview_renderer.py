@@ -206,6 +206,200 @@ COMMON_CSS = """
     padding: 0.1rem 0.35rem;
     border-radius: 3px;
 }
+
+/* Packed Multi-Section 2-Page Spread Layouts */
+.ws-packed-page {
+    padding: 0.70rem 0.85rem !important;
+    line-height: 1.36 !important;
+    font-size: 0.83rem !important;
+}
+.ws-packed-page .ws-title-badge-wrapper {
+    margin-bottom: 0.22rem !important;
+}
+.ws-packed-page .ws-title-badge {
+    font-size: 0.72rem !important;
+    padding: 0.15rem 0.48rem !important;
+    margin-bottom: 0.15rem !important;
+}
+.ws-packed-page .ws-name-date-row {
+    font-size: 0.76rem !important;
+    margin-bottom: 0.40rem !important;
+    padding-bottom: 0.22rem !important;
+}
+.ws-packed-blocks-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.50rem;
+}
+.ws-packed-block {
+    background: #ffffff;
+    border: 1.25px solid #cbd5e1;
+    border-left: 4px solid #1e3a8a;
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    box-sizing: border-box;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+.ws-packed-block-scaf {
+    border-left-color: #d97706;
+}
+.ws-packed-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.22rem;
+    margin-bottom: 0.35rem;
+}
+.ws-packed-block-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+.ws-packed-block-pages {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 0.25rem;
+}
+.ws-packed-block-strat {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+.ws-packed-page .ws-callout {
+    padding: 0.38rem 0.60rem !important;
+    margin: 0.30rem 0 !important;
+    font-size: 0.79rem !important;
+    line-height: 1.32 !important;
+}
+.ws-packed-page .ws-table {
+    margin: 0.32rem 0 !important;
+    font-size: 0.79rem !important;
+}
+.ws-packed-page .ws-table th {
+    padding: 0.30rem 0.48rem !important;
+    font-size: 0.76rem !important;
+}
+.ws-packed-page .ws-table td {
+    padding: 0.34rem 0.48rem !important;
+    font-size: 0.78rem !important;
+    line-height: 1.32 !important;
+}
+.ws-packed-page .ws-solid-line {
+    height: 18px !important;
+    margin: 2px 0 4px 0 !important;
+}
+.ws-packed-page .ws-dotted-line {
+    height: 17px !important;
+    margin: 2px 0 4px 0 !important;
+}
+.ws-packed-page .ws-prompt-fill-row {
+    margin: 2px 0 4px 0 !important;
+}
+.ws-packed-page .ws-inline-blank {
+    min-width: 82px !important;
+    width: 96px !important;
+}
+.ws-packed-page .ws-inline-blank-md {
+    min-width: 118px !important;
+    width: 136px !important;
+}
+.ws-packed-page .ws-inline-blank-lg {
+    min-width: 165px !important;
+    width: 195px !important;
+}
+.ws-packed-page .ws-grade-box-wrapper {
+    margin: 0.45rem 0 0.05rem 0 !important;
+}
+.ws-packed-page .ws-grade-box {
+    font-size: 0.78rem !important;
+    padding: 0.22rem 0.65rem !important;
+}
+
+/* Extra-tight density when 3+ subsections share a single Letter page */
+.ws-packed-3up {
+    padding: 0.50rem 0.70rem !important;
+    font-size: 0.76rem !important;
+    line-height: 1.26 !important;
+}
+.ws-packed-3up .ws-packed-blocks-stack {
+    gap: 0.34rem !important;
+}
+.ws-packed-3up .ws-packed-block {
+    padding: 0.30rem 0.50rem !important;
+}
+.ws-packed-3up .ws-packed-block-header {
+    padding-bottom: 0.14rem !important;
+    margin-bottom: 0.22rem !important;
+}
+.ws-packed-3up .ws-packed-block-title {
+    font-size: 0.80rem !important;
+}
+.ws-packed-3up .ws-packed-block-pages,
+.ws-packed-3up .ws-packed-block-strat {
+    font-size: 0.69rem !important;
+}
+.ws-packed-3up .ws-callout {
+    padding: 0.24rem 0.45rem !important;
+    margin: 0.18rem 0 !important;
+    font-size: 0.73rem !important;
+}
+.ws-packed-3up .ws-table {
+    margin: 0.20rem 0 !important;
+    font-size: 0.73rem !important;
+}
+.ws-packed-3up .ws-table th {
+    padding: 0.20rem 0.38rem !important;
+    font-size: 0.70rem !important;
+}
+.ws-packed-3up .ws-table td {
+    padding: 0.22rem 0.38rem !important;
+    font-size: 0.72rem !important;
+    line-height: 1.22 !important;
+}
+.ws-packed-3up .ws-solid-line {
+    height: 15px !important;
+    margin: 1px 0 3px 0 !important;
+}
+.ws-packed-3up .ws-dotted-line {
+    height: 14px !important;
+    margin: 1px 0 3px 0 !important;
+}
+.ws-packed-3up .ws-bullet-prompt {
+    margin: 0.12rem 0 0.12rem 0.35rem !important;
+    line-height: 1.24 !important;
+}
+.ws-packed-3up .ws-grade-box-wrapper {
+    margin: 0.28rem 0 0 0 !important;
+}
+
+/* Compact cover page styling when a full chapter booklet has 9+ sections */
+.ws-cover-compact {
+    padding: 0.60rem 0.80rem !important;
+    font-size: 0.77rem !important;
+    line-height: 1.28 !important;
+}
+.ws-cover-compact .ws-table {
+    margin: 0.30rem 0 !important;
+    font-size: 0.72rem !important;
+}
+.ws-cover-compact .ws-table th {
+    padding: 0.22rem 0.40rem !important;
+    font-size: 0.71rem !important;
+}
+.ws-cover-compact .ws-table td {
+    padding: 0.18rem 0.40rem !important;
+    font-size: 0.71rem !important;
+    line-height: 1.22 !important;
+}
+.ws-cover-compact .ws-solid-line {
+    height: 14px !important;
+    margin: 1px 0 2px 0 !important;
+}
 </style>
 """
 
@@ -1655,10 +1849,27 @@ def format_booklet_for_web(booklet_md: str) -> str:
         flags=re.UNICODE,
     )
 
+    has_cover_page = bool(
+        pages and re.search(r"^#\s+(?:Chapter|Capítulo)\s+\d+:", pages[0], flags=re.MULTILINE)
+    )
+
     for page_idx, raw_page in enumerate(pages):
         page = emoji_pattern.sub("", raw_page)
         if not page.strip():
             continue
+
+        # 0. Extract optional packed multi-section page metadata
+        explicit_side = None
+        packed_count = 0
+        meta_m = re.search(
+            r"^\s*\[PACKED_PAGE_META:\s*side=(left|right)\s*\|\s*count=(\d+)\]\s*\n*",
+            page,
+            flags=re.MULTILINE | re.IGNORECASE,
+        )
+        if meta_m:
+            explicit_side = meta_m.group(1).lower()
+            packed_count = int(meta_m.group(2))
+            page = page[:meta_m.start()] + page[meta_m.end():]
 
         # 1. Convert markdown tables FIRST so standalone/trailing lines inside cells render at 100% cell width
         page = _convert_md_table_to_html(page)
@@ -1736,7 +1947,7 @@ def format_booklet_for_web(booklet_md: str) -> str:
                     f'<div style="font-size: 1.15rem; font-weight: 700; color: #064e3b; margin: 0.15rem 0 0.25rem 0;">{strat} — <span style="color: #10b981;">{score_label}</span></div>\n'
                 )
             page = re.sub(
-                r"^#\s+(?:Student Exemplar & Answer Key|Modelo y clave de respuestas para el docente):\s*(?:Sec\.|Secs\.|Secciones|Sección)?\s*([^\s—]+)\s*—\s*([^\n]+)",
+                r"^#\s+(?:Student Exemplar & Answer Key|Modelo y clave de respuestas para el docente):\s*(?:Sec\.|Secs\.|Secciones|Sección)?\s*([^—]+?)\s*—\s*([^\n]+)",
                 _rep_ex_header,
                 page,
                 flags=re.MULTILINE,
@@ -1799,6 +2010,7 @@ def format_booklet_for_web(booklet_md: str) -> str:
 
         # 6. Check if page is Cover Page
         elif re.search(r"^#\s+(?:Chapter|Capítulo)\s+\d+:", page, flags=re.MULTILINE):
+            is_es_cov = bool(re.search(r"^#\s+Capítulo\s+\d+:", page, flags=re.MULTILINE))
             def _rep_cov_header(m):
                 prefix = m.group(1).strip()
                 cnum = m.group(2).strip()
@@ -1806,9 +2018,22 @@ def format_booklet_for_web(booklet_md: str) -> str:
                 edition = m.group(4).strip()
                 is_scaf = ("scaffolded" in edition.lower()) or ("apoyo" in edition.lower())
                 badge_cls = "ws-badge-amber" if is_scaf else "ws-badge-blue"
+                if is_es_cov:
+                    name_row = (
+                        '<div class="ws-name-date-row" style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #64748b; margin: 0.25rem 0 0.45rem 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.22rem;">'
+                        '<span><b>Nombre:</b> ___________________________</span><span><b>Fecha:</b> _____________</span><span><b>Clase:</b> ________</span>'
+                        '</div>\n'
+                    )
+                else:
+                    name_row = (
+                        '<div class="ws-name-date-row" style="display: flex; justify-content: space-between; font-size: 0.78rem; color: #64748b; margin: 0.25rem 0 0.45rem 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.22rem;">'
+                        '<span><b>Name:</b> ___________________________</span><span><b>Date:</b> _____________</span><span><b>Class:</b> ________</span>'
+                        '</div>\n'
+                    )
                 return (
                     f'<div class="ws-title-badge {badge_cls}">{prefix} {cnum} • {edition}</div>\n'
-                    f'<div style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0.2rem 0 0.35rem 0;">{prefix} {cnum}: {ctitle}</div>\n'
+                    f'<div style="font-size: 1.18rem; font-weight: 800; color: #0f172a; margin: 0.15rem 0 0.25rem 0;">{prefix} {cnum}: {ctitle}</div>\n'
+                    f'{name_row}'
                 )
             page = re.sub(
                 r"^#\s+(Chapter|Capítulo)\s+(\d+):\s*([^\n—]+)\s*—\s*([^\n]+)",
@@ -1816,11 +2041,13 @@ def format_booklet_for_web(booklet_md: str) -> str:
                 page,
                 flags=re.MULTILINE,
             )
-            wrapped_page = f'<div class="ws-container" style="border: 2px solid #3b82f6; background: #ffffff;">\n{_convert_markdown_blocks_and_inlines(page.strip())}\n</div>'
+            row_count = len(re.findall(r"<tr\b", page))
+            cov_cls = "ws-container ws-cover-compact" if row_count >= 10 else "ws-container"
+            wrapped_page = f'<div class="{cov_cls}" style="border: 2px solid #3b82f6; background: #ffffff;">\n{_convert_markdown_blocks_and_inlines(page.strip())}\n</div>'
             formatted_pages.append(wrapped_page)
 
-        # 7. Standard Student Section Handout
-        elif re.search(r"^##\s+(?:Section|Sección|Sections|Secciones)\s+[\d\.\–\-]+", page, flags=re.MULTILINE):
+        # 7. Standard or Packed Student Section Handout
+        elif re.search(r"^##\s+(?:Section|Sección|Sections|Secciones)\s+[\d\.\–\-,]+", page, flags=re.MULTILINE):
             is_es_page = bool(re.search(r"^##\s+(?:Sección|Secciones)", page, flags=re.MULTILINE))
             def _rep_handout_header(m):
                 sec_lbl = m.group(1).strip()
@@ -1835,12 +2062,17 @@ def format_booklet_for_web(booklet_md: str) -> str:
                     pgs_str = ""
 
                 clean_title = re.sub(r'\((?:(?:Textbook|Libro de texto)\s+)?(?:pp?|págs?)\.[^\)]+\)', '', full_rest, flags=re.IGNORECASE)
-                clean_title = re.sub(r'\*?\([^\)]*(?:scaffolded|apoyo didáctico)[^\)]*\)\*?', '', clean_title, flags=re.IGNORECASE).strip()
+                clean_title = re.sub(r'\*?\([^\)]*(?:scaffolded|apoyo didáctico)[^\)]*\)\*?', '', clean_title, flags=re.IGNORECASE)
+                clean_title = re.sub(r'\s*—\s*(?:Part|Parte)\s*2\s*$', '', clean_title, flags=re.IGNORECASE).strip()
 
                 badge_cls = "ws-badge-amber" if is_scaf else "ws-badge-blue"
                 pgs_formatted = f" <span style=\"font-size: 0.72rem; font-weight: 600; opacity: 0.9;\">{pgs_str}</span>" if pgs_str else ""
 
-                is_right_page = (page_idx % 2 == 1) or ("part 2" in full_rest.lower()) or ("parte 2" in full_rest.lower())
+                if explicit_side in ("left", "right"):
+                    is_right_page = (explicit_side == "right")
+                else:
+                    content_idx = (page_idx - 1) if (has_cover_page and page_idx > 0) else page_idx
+                    is_right_page = (content_idx % 2 == 1) or ("part 2" in full_rest.lower()) or ("parte 2" in full_rest.lower())
 
                 if is_es_page:
                     sec_name_clean = "Secciones" if "secc" in sec_lbl.lower() and "es" in sec_lbl.lower() else "Sección"
@@ -1861,7 +2093,7 @@ def format_booklet_for_web(booklet_md: str) -> str:
                 return badge_markup + meta_row
 
             page = re.sub(
-                r"^##\s+(Section|Sección|Sections|Secciones)\s+([\d\.\–\-]+):?\s+(.*)",
+                r"^##\s+(Section|Sección|Sections|Secciones)\s+([\d\.\–\-]+(?:,\s*[\d\.]+)*):?\s+(.*)",
                 _rep_handout_header,
                 page,
                 flags=re.MULTILINE,
@@ -1927,7 +2159,51 @@ def format_booklet_for_web(booklet_md: str) -> str:
                 flags=re.MULTILINE,
             )
 
-            wrapped_page = f'<div class="ws-container">\n{_convert_markdown_blocks_and_inlines(page.strip())}\n</div>'
+            # Handle packed multi-section stacked blocks [PACKED_BLOCK_START: ...] ... [PACKED_BLOCK_END]
+            if "[PACKED_BLOCK_START:" in page:
+                block_pattern = re.compile(
+                    r"\[PACKED_BLOCK_START:\s*([^\]]+)\]\s*\n(.*?)\n\s*\[PACKED_BLOCK_END\]",
+                    flags=re.DOTALL,
+                )
+                first_m = block_pattern.search(page)
+                last_end = 0
+                card_htmls: list = []
+                for bm in block_pattern.finditer(page):
+                    meta_parts = [p.strip() for p in bm.group(1).split("|")]
+                    b_code = meta_parts[0] if len(meta_parts) > 0 else ""
+                    b_title = meta_parts[1] if len(meta_parts) > 1 else ""
+                    b_pages = meta_parts[2] if len(meta_parts) > 2 else ""
+                    b_strat = meta_parts[3] if len(meta_parts) > 3 else ""
+                    b_ed = meta_parts[4].lower() if len(meta_parts) > 4 else "standard"
+                    b_body_html = _convert_markdown_blocks_and_inlines(bm.group(2).strip())
+
+                    pg_tag = f"(págs. {b_pages})" if (is_es_page and b_pages) else (f"(pp. {b_pages})" if b_pages else "")
+                    scaf_cls = " ws-packed-block-scaf" if b_ed == "scaffolded" else ""
+                    card_htmls.append(
+                        f'<div class="ws-packed-block{scaf_cls}">'
+                        f'<div class="ws-packed-block-header">'
+                        f'<div><span class="ws-packed-block-title">Sec. {b_code}: {b_title}</span>'
+                        f'<span class="ws-packed-block-pages">{pg_tag}</span></div>'
+                        f'<div class="ws-packed-block-strat">{b_strat}</div>'
+                        f'</div>'
+                        f'<div class="ws-packed-block-body">{b_body_html}</div>'
+                        f'</div>'
+                    )
+                    last_end = bm.end()
+
+                prefix_html = _convert_markdown_blocks_and_inlines(page[:first_m.start()].strip()) if first_m else ""
+                suffix_html = _convert_markdown_blocks_and_inlines(page[last_end:].strip()) if last_end else ""
+                stack_html = f'<div class="ws-packed-blocks-stack">\n' + "\n".join(card_htmls) + "\n</div>"
+
+                actual_cnt = max(packed_count, len(card_htmls))
+                density_cls = "ws-packed-3up" if actual_cnt >= 3 else "ws-packed-2up"
+                wrapped_page = (
+                    f'<div class="ws-container ws-packed-page {density_cls}">\n'
+                    f'{prefix_html}\n{stack_html}\n{suffix_html}\n'
+                    f'</div>'
+                )
+            else:
+                wrapped_page = f'<div class="ws-container">\n{_convert_markdown_blocks_and_inlines(page.strip())}\n</div>'
             formatted_pages.append(wrapped_page)
 
         else:

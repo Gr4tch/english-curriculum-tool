@@ -1163,6 +1163,8 @@ def build_whole_section_cloze_content(
     lang: str = "en",
     selected_paragraphs: Optional[List[int]] = None,
     cloze_density: str = "standard",
+    compact_half_page: bool = False,
+    compact_max_words: int = 165,
     **kwargs: Any,
 ) -> Dict[str, Any]:
     """
@@ -1170,9 +1172,11 @@ def build_whole_section_cloze_content(
     - Standard density: ~20 blanks across a 2-page spread (~10 per page).
     - Intensive density: ~40 blanks across a 2-page spread (~20 per page).
     - Adaptive single-page layout for 1-3 paragraphs: ~10-12 blanks.
-    Balanced so Page 2 accommodates 2 text-dependent comprehension questions without overflowing.
+    - Compact half-page mode (compact_half_page=True): selects the core verbatim paragraphs
+      across the section's blue subheadings (~130-165 words, 7-10 blanks) so the CLOZE fits
+      cleanly in a half-page slot alongside another subsection on a 2-page spread.
     Standard Edition: clean blanks, no word bank (students read textbook to find words).
-    Scaffolded Edition: clean blanks with split Part 1 / Part 2 word banks on their respective pages.
+    Scaffolded Edition: clean blanks with Word Bank.
     """
     is_es = (lang == "es")
     stopwords = STOPWORDS_CLOZE_ES if is_es else STOPWORDS_CLOZE_EN
@@ -1301,11 +1305,66 @@ def build_whole_section_cloze_content(
             if filtered:
                 all_paras_flat = filtered
 
-    total_words = sum(len(p[3].split()) for p in all_paras_flat)
-    is_intensive = (cloze_density.lower() == "intensive")
-    is_single_page = (total_words <= 180 and len(all_paras_flat) <= 2 and not is_intensive)
+    # Compact Half-Page CLOZE selection: choose the highest-value verbatim paragraphs across
+    # blue subheadings and cap at clean sentence boundaries so the block fits cleanly in a half-page slot.
+    if compact_half_page and all_paras_flat:
+        def _para_vocab_score(text: str) -> int:
+            low = text.lower()
+            hits = sum(3 for vw in vocab_words if vw in low)
+            proper = len(re.findall(r"(?<!^)\b[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]{3,}\b", text))
+            return hits + min(6, proper)
 
-    if is_single_page:
+        def _trim_to_sentence_budget(text: str, word_budget: int) -> str:
+            words = text.split()
+            if len(words) <= word_budget:
+                return text
+            sents = re.split(r"(?<=[.!?])\s+", text.strip())
+            kept: List[str] = []
+            w_count = 0
+            for sent in sents:
+                sw = len(sent.split())
+                if kept and (w_count + sw) > word_budget:
+                    break
+                kept.append(sent)
+                w_count += sw
+            return " ".join(kept).strip() if kept else text
+
+        # Group by subheading index preserving reading order
+        by_sh: Dict[int, List[Tuple[int, str, str, str]]] = {}
+        for item in all_paras_flat:
+            by_sh.setdefault(item[0], []).append(item)
+
+        sh_order = list(by_sh.keys())[:2]
+        picked_raw: List[Tuple[int, str, str, str]] = []
+        if len(sh_order) >= 2:
+            # Pick the richest paragraph from each of the first 2 blue subheadings
+            per_sh_budget = max(55, compact_max_words // 2)
+            for s_idx in sh_order:
+                candidates = by_sh[s_idx]
+                best_p = max(candidates, key=lambda x: (_para_vocab_score(x[3]), min(110, len(x[3].split()))))
+                trimmed = _trim_to_sentence_budget(best_p[3], per_sh_budget)
+                picked_raw.append((best_p[0], best_p[1], best_p[2], trimmed))
+        else:
+            # Single subheading: keep up to 2 paragraphs in chronological order within word budget
+            cands = by_sh[sh_order[0]]
+            remaining_words = compact_max_words
+            for item in cands[:2]:
+                if remaining_words < 35 and picked_raw:
+                    break
+                trimmed = _trim_to_sentence_budget(item[3], remaining_words)
+                picked_raw.append((item[0], item[1], item[2], trimmed))
+                remaining_words -= len(trimmed.split())
+
+        if picked_raw:
+            all_paras_flat = picked_raw
+
+    total_words = sum(len(p[3].split()) for p in all_paras_flat)
+    is_intensive = (cloze_density.lower() == "intensive") and not compact_half_page
+    is_single_page = compact_half_page or (total_words <= 180 and len(all_paras_flat) <= 2 and not is_intensive)
+
+    if compact_half_page:
+        target_blanks = min(10, max(5, round(total_words / 17)))
+    elif is_single_page:
         # 1-2 very short paragraphs: adaptive 1-page layout
         target_blanks = min(20, max(6, round(total_words / 16)))
     else:
@@ -1318,7 +1377,7 @@ def build_whole_section_cloze_content(
         for i in range(min(target_blanks, len(all_paras_flat))):
             counts[ranked[i]] = 1
     else:
-        divisor = 14 if (is_single_page and is_intensive) else (18 if is_intensive else 35)
+        divisor = 17 if compact_half_page else (14 if (is_single_page and is_intensive) else (18 if is_intensive else 35))
         counts = [max(1, round(len(ptext.split()) / divisor)) for _, _, _, ptext in all_paras_flat]
         diff = target_blanks - sum(counts)
         max_iters = 1000
@@ -1342,8 +1401,8 @@ def build_whole_section_cloze_content(
     processed_paras = {}  # (sh_idx, pnum) -> (student_ptext, exemplar_ptext)
 
     token_regex = re.compile(r"\b([A-Za-záéíóúüñÁÉÍÓÚÜÑ0-9\'-]+)\b")
-    min_char_dist = 16 if is_intensive else 25
-    blank_line = "_______________" if is_intensive else "____________________"
+    min_char_dist = 18 if compact_half_page else (16 if is_intensive else 25)
+    blank_line = "_______________" if (is_intensive or compact_half_page) else "____________________"
 
     for (sh_idx, sh_title, pnum, ptext), n_blanks in zip(all_paras_flat, counts):
         tokens = list(token_regex.finditer(ptext))
@@ -3627,6 +3686,679 @@ def build_chapter_review_and_assessment(
     }
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# MAJOR-SECTION 2-PAGE SPREAD PACKING & COMPACT MULTI-SECTION ENGINE
+# ─────────────────────────────────────────────────────────────────────────────
+
+PACKED_PAGE_BUDGET_UNITS = 30.0
+LEFT_PAGE_HEADER_OVERHEAD_UNITS = 2.2
+
+DEFAULT_SPREAD_STRATEGY_ROTATION: List[Tuple[str, str]] = [
+    ("reading_organizer", "read_01_cause_effect"),
+    ("central_idea", "ci_01_subheading_gist"),
+    ("central_idea", "ci_03_what_so_what"),
+    ("reading_organizer", "read_04_sequence_timeline"),
+    ("twr", "twr_because_but_so"),
+    ("reading_organizer", "read_02_say_something"),
+]
+
+
+def get_major_section_key(section_meta: Dict[str, Any]) -> str:
+    """Extracts the major section group prefix (e.g., '1.1' -> '1', '2.4' -> '2', 'DOI' -> 'DOI')."""
+    code = str(section_meta.get("section_code", "")).strip()
+    if "." in code:
+        return code.split(".", 1)[0].strip()
+    return code or "1"
+
+
+def group_sections_by_major(sections: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Groups a chapter's ordered subsections by their major section prefix.
+    Returns a list of dicts:
+      {"major_key": "1", "codes_range": "1.1–1.4", "label": "Section 1 (1.1–1.4)", "sections": [...]}
+    """
+    groups: List[Dict[str, Any]] = []
+    by_key: Dict[str, Dict[str, Any]] = {}
+    for sec in sections or []:
+        mkey = get_major_section_key(sec)
+        if mkey not in by_key:
+            entry = {"major_key": mkey, "sections": []}
+            by_key[mkey] = entry
+            groups.append(entry)
+        by_key[mkey]["sections"].append(sec)
+
+    for g in groups:
+        secs = g["sections"]
+        first_c = str(secs[0].get("section_code", g["major_key"]))
+        last_c = str(secs[-1].get("section_code", g["major_key"]))
+        codes_range = first_c if first_c == last_c else f"{first_c}–{last_c}"
+        g["codes_range"] = codes_range
+        if g["major_key"].isdigit():
+            g["label"] = f"Section {g['major_key']} ({codes_range})"
+        else:
+            g["label"] = f"{secs[0].get('title', g['major_key'])} ({codes_range})"
+    return groups
+
+
+def get_page_blocks(page_cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    Normalizes any tray page dict (either new multi-block packed format or legacy flat dict)
+    into its list of subsection block configs.
+    """
+    if not isinstance(page_cfg, dict):
+        return []
+    blocks = page_cfg.get("blocks")
+    if isinstance(blocks, list) and blocks:
+        return blocks
+    if page_cfg.get("section_meta"):
+        return [
+            {
+                "section_meta": page_cfg["section_meta"],
+                "strategy_type": page_cfg.get("strategy_type", "central_idea"),
+                "strategy_code": page_cfg.get("strategy_code", "ci_01_subheading_gist"),
+                "is_scaffolded": bool(page_cfg.get("is_scaffolded", False)),
+                "raw_passage_md": page_cfg.get("raw_passage_md", ""),
+                "selected_paragraphs": page_cfg.get("selected_paragraphs"),
+                "cloze_density": page_cfg.get("cloze_density", "standard"),
+            }
+        ]
+    return []
+
+
+def estimate_subsection_block_units(
+    block_cfg: Dict[str, Any],
+    blocks_on_page: int = 2,
+) -> float:
+    """
+    Estimates the vertical layout height (in layout units, where 1 Letter page ~ 30 units)
+    for a subsection block based on its section content length and chosen strategy.
+    """
+    s_meta = block_cfg.get("section_meta") or {}
+    s_code = str(block_cfg.get("strategy_code", "ci_01_subheading_gist"))
+    raw_md = block_cfg.get("raw_passage_md", "") or ""
+    if not raw_md and s_meta.get("md_file"):
+        md_p = Path(s_meta["md_file"])
+        if md_p.exists():
+            try:
+                raw_md = md_p.read_text(encoding="utf-8")
+            except Exception:
+                raw_md = ""
+
+    # Count blue subheadings (1 vs 2) to reflect genuine section length differences
+    sub_count = 2
+    sec_code_str = str(s_meta.get("section_code", ""))
+    if s_meta.get("chapter_num") == 5 and sec_code_str in CHAPTER_5_KNOWLEDGE_BASE:
+        sub_count = max(1, min(2, len(CHAPTER_5_KNOWLEDGE_BASE[sec_code_str].get("subheadings", []))))
+    elif raw_md:
+        found_sh = re.findall(r"^####\s+\d+\.", raw_md, flags=re.MULTILINE)
+        if found_sh:
+            sub_count = max(1, min(2, len(found_sh)))
+
+    vocab_count = min(4, len(s_meta.get("official_vocab") or []))
+
+    # Strategy base height profiles (calibrated for compact stacked rendering)
+    if s_code == "read_06_whole_section_cloze":
+        base = 14.5 if blocks_on_page <= 2 else 10.2
+    elif s_code in ("crit_04_dok_questions", "crit_02_read_and_infer_menu"):
+        base = 15.0 if sub_count >= 2 else 12.5
+    elif s_code in ("crit_01_read_and_infer_focus", "ci_04_cer_paragraph", "pmi_02_subheading_focus"):
+        base = 13.5 if sub_count >= 2 else 11.0
+    elif s_code in ("read_01_cause_effect", "read_04_sequence_timeline", "read_05_compare_perspectives", "crit_03_problem_solution"):
+        base = 12.8 if sub_count >= 2 else 9.8
+    elif s_code in ("ci_01_subheading_gist", "ci_02_box_and_bullets", "read_02_say_something", "twr_because_but_so", "twr_kernel_expansion"):
+        base = 12.4 if sub_count >= 2 else 9.6
+    elif s_code in ("vocab_deep_dive",):
+        base = 8.5 + (vocab_count * 1.1)
+    elif s_code in ("ci_03_what_so_what", "pmi_01_prove_it", "pmi_03_upgrade_it", "read_03_cloze_guided", "twr_subordinating", "twr_appositives", "section_assessment"):
+        base = 10.8 if sub_count >= 2 else 8.8
+    else:
+        base = 12.0 if sub_count >= 2 else 9.5
+
+    # Tighter compaction kicks in automatically when 3+ blocks share one page
+    if blocks_on_page >= 3:
+        base *= 0.78
+
+    return round(base, 1)
+
+
+def estimate_page_fill_pct(page_cfg: Dict[str, Any]) -> Tuple[float, float, int]:
+    """
+    Returns (used_units, budget_units, fill_pct) for a tray page so the UI can display
+    a live page-capacity indicator.
+    """
+    blocks = get_page_blocks(page_cfg)
+    n_blocks = len(blocks)
+    if n_blocks == 0:
+        return 0.0, PACKED_PAGE_BUDGET_UNITS, 0
+
+    side = page_cfg.get("spread_side", "left")
+    header_overhead = LEFT_PAGE_HEADER_OVERHEAD_UNITS if side == "left" else 1.0
+    if n_blocks == 1:
+        used = header_overhead + estimate_subsection_block_units(blocks[0], blocks_on_page=1)
+    else:
+        used = header_overhead + sum(estimate_subsection_block_units(b, blocks_on_page=n_blocks) for b in blocks)
+    pct = int(round((used / PACKED_PAGE_BUDGET_UNITS) * 100))
+    return round(used, 1), PACKED_PAGE_BUDGET_UNITS, pct
+
+
+def auto_pack_major_section_spread(
+    blocks: List[Dict[str, Any]],
+    spread_id: str = "",
+    major_key: str = "",
+) -> List[Dict[str, Any]]:
+    """
+    Automatically partitions an ordered list of subsection blocks from a major section
+    across a 2-page spread (Left Page = Page 1, Right Page = Page 2) based on estimated
+    content length. Page 1 accounts for the student Name/Date header overhead so longer
+    groups naturally flow like [1.1, 1.2] on Page 1 and [1.3, 1.4, 1.5] on Page 2.
+    """
+    if not blocks:
+        return []
+
+    n = len(blocks)
+    if not major_key:
+        major_key = get_major_section_key(blocks[0].get("section_meta", {}))
+    if not spread_id:
+        ch_num = blocks[0].get("section_meta", {}).get("chapter_num", 1)
+        spread_id = f"ch{ch_num}_sec{major_key}"
+
+    if n == 1:
+        return [
+            {
+                "page_mode": "packed",
+                "spread_id": spread_id,
+                "spread_side": "left",
+                "major_section": major_key,
+                "blocks": [blocks[0]],
+            }
+        ]
+
+    # Evaluate every chronological split point k (1..n-1) using natural block height (blocks_on_page=2)
+    # so 4 subsections balance cleanly as 2+2 and 5 subsections balance as 2+3 (accounting for Left Page header).
+    best_k = max(1, n // 2)
+    best_score = (9999.0, 9999.0)
+    for k in range(1, n):
+        left_b = blocks[:k]
+        right_b = blocks[k:]
+        left_load = LEFT_PAGE_HEADER_OVERHEAD_UNITS + sum(
+            estimate_subsection_block_units(b, blocks_on_page=2) for b in left_b
+        )
+        right_load = 1.0 + sum(
+            estimate_subsection_block_units(b, blocks_on_page=2) for b in right_b
+        )
+        peak = max(left_load, right_load)
+        diff = abs(left_load - right_load)
+        # Mild tie-breaker favoring fewer blocks on Page 1 (which carries the student Name/Date header)
+        tie_break = diff + (0.35 if len(left_b) > len(right_b) else 0.0)
+        cand_score = (round(peak, 2), round(tie_break, 2))
+        if cand_score < best_score:
+            best_score = cand_score
+            best_k = k
+
+    return [
+        {
+            "page_mode": "packed",
+            "spread_id": spread_id,
+            "spread_side": "left",
+            "major_section": major_key,
+            "blocks": blocks[:best_k],
+        },
+        {
+            "page_mode": "packed",
+            "spread_id": spread_id,
+            "spread_side": "right",
+            "major_section": major_key,
+            "blocks": blocks[best_k:],
+        },
+    ]
+
+
+def build_major_section_spread_pages(
+    sections_in_major: List[Dict[str, Any]],
+    chapter_num: int,
+    major_key: str,
+    resolve_md_fn: Any = None,
+    is_scaffolded: bool = False,
+) -> List[Dict[str, Any]]:
+    """
+    Builds a ready-to-edit 2-page spread for a major section (e.g., Section 1: 1.1–1.5),
+    assigning varied default strategies per subsection and auto-packing across Left & Right pages.
+    """
+    blocks: List[Dict[str, Any]] = []
+    for idx, sec in enumerate(sections_in_major):
+        raw_md = ""
+        md_file = sec.get("md_file")
+        if md_file:
+            if resolve_md_fn is not None:
+                p = resolve_md_fn(md_file)
+                if p and p.exists():
+                    raw_md = p.read_text(encoding="utf-8")
+            else:
+                p = Path(md_file)
+                if p.exists():
+                    raw_md = p.read_text(encoding="utf-8")
+
+        s_type, s_code = DEFAULT_SPREAD_STRATEGY_ROTATION[idx % len(DEFAULT_SPREAD_STRATEGY_ROTATION)]
+        blocks.append({
+            "section_meta": sec,
+            "strategy_type": s_type,
+            "strategy_code": s_code,
+            "is_scaffolded": is_scaffolded,
+            "raw_passage_md": raw_md,
+            "cloze_density": "standard",
+            "selected_paragraphs": None,
+        })
+
+    return auto_pack_major_section_spread(
+        blocks=blocks,
+        spread_id=f"ch{chapter_num}_sec{major_key}",
+        major_key=major_key,
+    )
+
+
+def _compact_markdown_for_packed_slot(
+    md_body: str,
+    blocks_on_page: int,
+) -> str:
+    """
+    Compacts a subsection strategy markdown body so 2 or 3 subsections fit cleanly onto
+    a single Letter page without spilling over:
+      - Collapses redundant double blank writing lines in tight (3-block) slots or inside table cells
+      - Removes trailing standalone [GRADE_BOX: ...] (the page has a single unified footer grade box)
+      - Strips redundant top ## Section headers (each packed card renders its own sleek section bar)
+    """
+    cleaned = re.sub(r"(?m)^\[GRADE_BOX:[^\]]+\]\s*$", "", md_body)
+    cleaned = re.sub(r"(?m)^##\s+(?:Section|Sección|Sections|Secciones)\s+[^\n]+\n*", "", cleaned)
+    cleaned = re.sub(r"(?m)^>\s*\*\*(?:Strategy Focus|Enfoque de la estrategia):\*\*[^\n]*\n*", "", cleaned)
+
+    lines = cleaned.splitlines()
+    out_lines: List[str] = []
+    consecutive_blank_lines = 0
+    max_consec_writing = 1 if blocks_on_page >= 3 else 2
+
+    for ln in lines:
+        s = ln.strip()
+        # Compact double writing lines inside markdown table cells when 2+ blocks share a page
+        if s.startswith("|") and s.endswith("|"):
+            # Replace triple/double <br>___ lines inside cells to keep tables crisp and half-page friendly
+            if blocks_on_page >= 3:
+                ln = re.sub(
+                    r"(<br>\s*_{20,})\s*<br>\s*_{20,}",
+                    r"\1",
+                    ln,
+                )
+                ln = re.sub(
+                    r"(_{20,})\s*<br>\s*_{20,}",
+                    r"\1",
+                    ln,
+                )
+            elif blocks_on_page == 2:
+                # For 2-block pages, collapse 3+ lines in a cell to 2
+                ln = re.sub(
+                    r"((?:<br>)?\s*_{20,}\s*<br>\s*_{20,})\s*<br>\s*_{20,}",
+                    r"\1",
+                    ln,
+                )
+            consecutive_blank_lines = 0
+            out_lines.append(ln)
+            continue
+
+        if re.match(r"^[\._]{15,}$", s):
+            consecutive_blank_lines += 1
+            if consecutive_blank_lines <= max_consec_writing:
+                out_lines.append(ln)
+            continue
+        else:
+            consecutive_blank_lines = 0
+            out_lines.append(ln)
+
+    result = "\n".join(out_lines)
+    # Trim excessive blank newlines
+    result = re.sub(r"\n{3,}", "\n\n", result).strip()
+    return result
+
+
+def _format_packet_footer_token(
+    footer_mode: str,
+    label: str,
+    lang: str = "en",
+) -> str:
+    """Formats the page-level footer grade box according to the teacher's selected footer style."""
+    if footer_mode == "none":
+        return ""
+    if footer_mode == "gb_02_blank_score":
+        lbl = "Calificación" if lang == "es" else "Score"
+        return f"[GRADE_BOX: {label}   {lbl}: _________]"
+    return f"[GRADE_BOX: {label}   _____/100]"
+
+
+def build_compact_subsection_block(
+    block_cfg: Dict[str, Any],
+    blocks_on_page: int = 2,
+    lang: str = "en",
+) -> Dict[str, Any]:
+    """
+    Generates a compact, passage-grounded student block + teacher answer key block
+    for a single subsection inside a packed multi-section page.
+    Supports all strategies including Half-Page CLOZE (read_06_whole_section_cloze).
+    """
+    is_es = (lang == "es")
+    s_meta = block_cfg["section_meta"]
+    if is_es:
+        s_meta = get_localized_section_meta(s_meta, lang="es")
+
+    s_type = block_cfg.get("strategy_type", "central_idea")
+    s_code = block_cfg.get("strategy_code", "ci_01_subheading_gist")
+    is_scaf = bool(block_cfg.get("is_scaffolded", False))
+    raw_md = block_cfg.get("raw_passage_md", "") or ""
+    if (not raw_md or is_es) and s_meta.get("md_file"):
+        md_p = Path(s_meta["md_file"])
+        if md_p.exists():
+            raw_md = md_p.read_text(encoding="utf-8")
+
+    sec_code = str(s_meta.get("section_code", "?"))
+    sec_title = s_meta.get("title", "Section")
+    pp = s_meta.get("printed_pages", "")
+
+    # Half-Page CLOZE handling so CLOZE fits cleanly into a half-page (or 1/3-page) slot
+    if s_code == "read_06_whole_section_cloze":
+        kb = build_dynamic_section_knowledge(s_meta, raw_md, lang=lang)
+        max_words = 155 if blocks_on_page <= 2 else 105
+        cloze_data = build_whole_section_cloze_content(
+            s_meta,
+            kb,
+            markdown_text=raw_md,
+            lang=lang,
+            selected_paragraphs=block_cfg.get("selected_paragraphs"),
+            cloze_density="standard",
+            compact_half_page=True,
+            compact_max_words=max_words,
+        )
+        s_obj = get_strategy_by_code(READING_ORGANIZERS, s_code)
+        strat_label = (
+            "Lectura CLOZE compacta" if is_es else "Compact CLOZE Reading"
+        )
+        wb_str = ", ".join(cloze_data.get("word_bank", []))
+        wb_count = len(cloze_data.get("word_bank", []))
+        comp_qs = cloze_data.get("comp_qs") or get_section_comprehension_questions(
+            s_meta, kb, lang=lang, selected_paragraphs=block_cfg.get("selected_paragraphs")
+        )
+        q1 = comp_qs["q1"]
+
+        body_parts: List[str] = []
+        if is_es:
+            dir_line = (
+                f"**Instrucciones:** Usa el banco de palabras y las págs. {pp} para completar los espacios en blanco."
+                if is_scaf else
+                f"**Instrucciones:** Lee las págs. {pp} del libro de texto y completa los espacios en blanco."
+            )
+            if is_scaf and wb_str:
+                body_parts.append(f"> **Banco de palabras ({wb_count} términos):** {wb_str}")
+            body_parts.append(dir_line)
+            body_parts.append(cloze_data["p1_student_md"])
+            if blocks_on_page <= 2:
+                if is_scaf:
+                    body_parts.append(
+                        f"**Verificación rápida:** {q1['prompt']}\n*{q1['starter']}* ________________________________________________"
+                    )
+                else:
+                    body_parts.append(f"**Verificación rápida:** {q1['prompt']}\n{SOLID_LINE}")
+        else:
+            dir_line = (
+                f"**Directions:** Use the Word Bank and textbook pp. {pp} to complete the key terms below."
+                if is_scaf else
+                f"**Directions:** Use textbook pp. {pp} to complete the key historical terms in the passage below."
+            )
+            if is_scaf and wb_str:
+                body_parts.append(f"> **Word Bank ({wb_count} Terms):** {wb_str}")
+            body_parts.append(dir_line)
+            body_parts.append(cloze_data["p1_student_md"])
+            if blocks_on_page <= 2:
+                if is_scaf:
+                    body_parts.append(
+                        f"**Quick Check:** {q1['prompt']}\n*{q1['starter']}* ________________________________________________"
+                    )
+                else:
+                    body_parts.append(f"**Quick Check:** {q1['prompt']}\n{SOLID_LINE}")
+
+        student_body = sanitize_aesthetics("\n\n".join(p for p in body_parts if p.strip()))
+
+        # Teacher exemplar block for this compact CLOZE
+        t_keys = list(cloze_data.get("keys", []))
+        if blocks_on_page <= 2:
+            t_keys.append(f"Quick Check: {q1['exemplar']}")
+        ex_lines = [
+            f"### Sec. {sec_code}: {sec_title} (pp. {pp}) — {strat_label}",
+            *[f"- **{k}**" for k in t_keys],
+            "",
+            cloze_data.get("p1_exemplar_md", ""),
+        ]
+        teacher_body = sanitize_aesthetics("\n".join(ex_lines))
+
+        return {
+            "sec_code": sec_code,
+            "sec_title": sec_title,
+            "printed_pages": pp,
+            "strategy_name": strat_label,
+            "is_scaffolded": is_scaf,
+            "student_body_md": student_body,
+            "teacher_body_md": teacher_body,
+            "keys": t_keys,
+        }
+
+    # Standard strategies: generate via existing 100% passage-grounded builder and compact cleanly
+    handout = build_standalone_strategy_handout(
+        section_meta=s_meta,
+        strategy_category=s_type,
+        strategy_code=s_code,
+        markdown_text=raw_md,
+        is_scaffolded=is_scaf,
+        lang=lang,
+        selected_paragraphs=block_cfg.get("selected_paragraphs"),
+        cloze_density=block_cfg.get("cloze_density", "standard"),
+    )
+    raw_student = handout["student_scaffolded_md" if is_scaf else "student_standard_md"]
+    compact_student = _compact_markdown_for_packed_slot(raw_student, blocks_on_page=blocks_on_page)
+
+    strat_name = handout.get("strategy_name", s_code.replace("_", " ").title())
+    t_keys = list(handout.get("keys", []))
+    ex_lines = [
+        f"### Sec. {sec_code}: {sec_title} ({'págs.' if is_es else 'pp.'} {pp}) — {strat_name}",
+        *[f"- **{k}**" for k in t_keys],
+    ]
+    teacher_body = sanitize_aesthetics("\n".join(ex_lines))
+
+    return {
+        "sec_code": sec_code,
+        "sec_title": sec_title,
+        "printed_pages": pp,
+        "strategy_name": strat_name,
+        "is_scaffolded": is_scaf,
+        "student_body_md": sanitize_aesthetics(compact_student),
+        "teacher_body_md": teacher_body,
+        "keys": t_keys,
+    }
+
+
+def build_packed_page_content(
+    page_cfg: Dict[str, Any],
+    footer_mode: str = "gb_01_points_stamp",
+    lang: str = "en",
+) -> Dict[str, Any]:
+    """
+    Compiles a single physical Letter page containing 1, 2, or 3+ stacked subsection blocks
+    (plus its matching Teacher Answer Key page).
+    - If blocks == 1 and page_mode == 'standalone': renders full standalone strategy handout.
+    - If blocks == 1 and page_mode == 'packed': renders single-page spread side (with compact
+      1-page CLOZE guardrail so the 2-page spread stays strictly 2 pages).
+    - If blocks >= 2: renders a crisp stacked multi-section page using [PACKED_PAGE_META] and
+      [PACKED_BLOCK_START] / [PACKED_BLOCK_END] markers consumed by format_booklet_for_web().
+    """
+    is_es = (lang == "es")
+    blocks = get_page_blocks(page_cfg)
+    if not blocks:
+        return {
+            "student_md": "## Empty Page\n\nNo subsections assigned to this page.",
+            "teacher_md": "# Empty Page",
+            "page_title": "Empty Page",
+            "page_subtitle": "",
+            "sec_codes": [],
+        }
+
+    page_mode = page_cfg.get("page_mode", "standalone")
+    spread_side = page_cfg.get("spread_side", "left")
+    n_blocks = len(blocks)
+
+    # Single-block page
+    if n_blocks == 1:
+        b0 = blocks[0]
+        s_meta = b0["section_meta"]
+        s_type = b0.get("strategy_type", "central_idea")
+        s_code = b0.get("strategy_code", "ci_01_subheading_gist")
+        is_scaf = bool(b0.get("is_scaffolded", False))
+        raw_md = b0.get("raw_passage_md", "") or ""
+        sec_code = str(s_meta.get("section_code", "?"))
+
+        # If this single block is part of a 2-page spread and uses CLOZE, keep it strictly 1 page
+        if page_mode == "packed" and s_code == "read_06_whole_section_cloze":
+            blk_out = build_compact_subsection_block(b0, blocks_on_page=1, lang=lang)
+            loc_meta = get_localized_section_meta(s_meta, lang="es") if is_es else s_meta
+            pp = loc_meta.get("printed_pages", "")
+            sc_tag = (" *(Edición con apoyo didáctico)*" if is_es else " *(Scaffolded Support)*") if is_scaf else ""
+            hdr_prefix = "Sección" if is_es else "Section"
+            pg_lbl = f"págs. {pp}" if is_es else f"Textbook pp. {pp}"
+            footer_tok = _format_packet_footer_token(footer_mode, f"Sec. {sec_code}", lang=lang)
+            std_parts = [
+                f"[PACKED_PAGE_META: side={spread_side} | count=1]",
+                f"## {hdr_prefix} {sec_code}: {loc_meta.get('title', '')} ({pg_lbl}){sc_tag}",
+                blk_out["student_body_md"],
+            ]
+            if footer_tok:
+                std_parts.append(footer_tok)
+            std_md = sanitize_aesthetics("\n\n".join(std_parts))
+            tch_hdr = (
+                f"# Modelo y clave de respuestas para el docente: Sec. {sec_code} — {blk_out['strategy_name']}"
+                if is_es else
+                f"# Student Exemplar & Answer Key: Sec. {sec_code} — {blk_out['strategy_name']}"
+            )
+            tch_md = sanitize_aesthetics(f"{tch_hdr}\n\n{blk_out['teacher_body_md']}")
+            return {
+                "student_md": std_md,
+                "teacher_md": tch_md,
+                "page_title": f"Sec {sec_code}",
+                "page_subtitle": blk_out["strategy_name"],
+                "sec_codes": [sec_code],
+            }
+
+        handout = build_standalone_strategy_handout(
+            section_meta=s_meta,
+            strategy_category=s_type,
+            strategy_code=s_code,
+            markdown_text=raw_md,
+            is_scaffolded=is_scaf,
+            lang=lang,
+            selected_paragraphs=b0.get("selected_paragraphs"),
+            cloze_density=b0.get("cloze_density", "standard"),
+        )
+        std_md = handout["student_scaffolded_md" if is_scaf else "student_standard_md"]
+        ex_md = handout["exemplar_md"]
+
+        # Honor footer_mode consistently
+        if footer_mode == "none":
+            std_md = re.sub(r"(?m)^\[GRADE_BOX:[^\]]+\]\s*$", "", std_md).strip()
+        elif footer_mode == "gb_02_blank_score":
+            lbl = "Calificación" if is_es else "Score"
+            std_md = re.sub(r"\[GRADE_BOX:[^\]]+\]", f"[GRADE_BOX: Sec. {sec_code}   {lbl}: _________]", std_md)
+
+        # Prefix side hint so spread Left/Right name header placement is always exact
+        if page_mode == "packed":
+            std_md = f"[PACKED_PAGE_META: side={spread_side} | count=1]\n\n{std_md}"
+
+        return {
+            "student_md": std_md,
+            "teacher_md": ex_md,
+            "page_title": f"Sec {sec_code}",
+            "page_subtitle": handout.get("strategy_name", ""),
+            "sec_codes": [sec_code],
+        }
+
+    # Multi-block packed page (2 or 3+ subsections stacked cleanly on 1 Letter page)
+    compiled_blocks = [
+        build_compact_subsection_block(b, blocks_on_page=n_blocks, lang=lang)
+        for b in blocks
+    ]
+
+    sec_codes = [cb["sec_code"] for cb in compiled_blocks]
+    first_meta = blocks[0]["section_meta"]
+    last_meta = blocks[-1]["section_meta"]
+    if is_es:
+        first_meta = get_localized_section_meta(first_meta, lang="es")
+        last_meta = get_localized_section_meta(last_meta, lang="es")
+
+    ch_title = first_meta.get("chapter_title", f"Chapter {first_meta.get('chapter_num', '')}")
+    major_sec = page_cfg.get("major_section") or get_major_section_key(first_meta)
+    codes_label = ", ".join(sec_codes) if len(sec_codes) <= 2 else f"{sec_codes[0]}–{sec_codes[-1]}"
+    start_p = first_meta.get("start_page", "")
+    end_p = last_meta.get("end_page", "")
+    pp_span = f"{start_p}–{end_p}" if (start_p and end_p and str(start_p) != str(end_p)) else str(start_p or first_meta.get("printed_pages", ""))
+
+    any_scaf = any(cb["is_scaffolded"] for cb in compiled_blocks)
+    all_scaf = all(cb["is_scaffolded"] for cb in compiled_blocks)
+    scaf_hdr_tag = ""
+    if all_scaf:
+        scaf_hdr_tag = " *(Edición con apoyo didáctico)*" if is_es else " *(Scaffolded Support)*"
+
+    if is_es:
+        side_suffix = " — Parte 2" if spread_side == "right" else ""
+        page_heading = f"## Secciones {codes_label}: {ch_title} (págs. {pp_span}){side_suffix}{scaf_hdr_tag}"
+    else:
+        side_suffix = " — Part 2" if spread_side == "right" else ""
+        page_heading = f"## Sections {codes_label}: {ch_title} (pp. {pp_span}){side_suffix}{scaf_hdr_tag}"
+
+    student_parts: List[str] = [
+        f"[PACKED_PAGE_META: side={spread_side} | count={n_blocks}]",
+        page_heading,
+    ]
+    for cb in compiled_blocks:
+        safe_title = cb["sec_title"].replace("|", "-").strip()
+        safe_strat = cb["strategy_name"].replace("|", "-").strip()
+        ed_flag = "scaffolded" if cb["is_scaffolded"] else "standard"
+        student_parts.append(
+            f"[PACKED_BLOCK_START: {cb['sec_code']} | {safe_title} | {cb['printed_pages']} | {safe_strat} | {ed_flag}]\n"
+            f"{cb['student_body_md']}\n"
+            f"[PACKED_BLOCK_END]"
+        )
+
+    footer_tok = _format_packet_footer_token(footer_mode, f"Sec. {codes_label}", lang=lang)
+    if footer_tok:
+        student_parts.append(footer_tok)
+
+    student_md = sanitize_aesthetics("\n\n".join(student_parts))
+
+    # Matching Teacher Answer Key Page combining all blocks on this page
+    if is_es:
+        tch_header = f"# Modelo y clave de respuestas para el docente: Secciones {codes_label} — Hoja combinada ({n_blocks} secciones)"
+        tch_ref = f"**Referencia del libro:** págs. {pp_span}  |  **Sección principal:** {major_sec}  |  **Puntuación:** 100/100"
+    else:
+        tch_header = f"# Student Exemplar & Answer Key: Sec. {codes_label} — Multi-Section Spread ({n_blocks} Sections)"
+        tch_ref = f"**Textbook Reference:** pp. {pp_span}  |  **Major Section:** {major_sec}  |  **Score:** 100/100"
+
+    teacher_parts = [tch_header, tch_ref, ""]
+    for cb in compiled_blocks:
+        teacher_parts.append(cb["teacher_body_md"])
+        teacher_parts.append("")
+    teacher_md = sanitize_aesthetics("\n".join(teacher_parts))
+
+    strat_summary = " + ".join(cb["strategy_name"] for cb in compiled_blocks)
+    return {
+        "student_md": student_md,
+        "teacher_md": teacher_md,
+        "page_title": f"Sec {codes_label}",
+        "page_subtitle": strat_summary,
+        "sec_codes": sec_codes,
+    }
+
+
 def _render_front_cover_page(
     chapter_num: int,
     chapter_title: str,
@@ -3639,6 +4371,7 @@ def _render_front_cover_page(
       - 'central_idea_tracker': Essential Question + Central Idea Study Guide Tracker table
       - 'score_checklist': Essential Question + Section Score / Stamp Table
       - 'none': Empty string
+    Supports both packed multi-section pages and standalone single-section pages.
     """
     if cover_mode == "none":
         return ""
@@ -3650,17 +4383,25 @@ def _render_front_cover_page(
     seen = set()
     sec_entries = []
     for p in pages_config:
-        sm = p.get("section_meta", {})
-        if is_es:
-            sm = get_localized_section_meta(sm, lang="es")
-        code = str(sm.get("section_code", ""))
-        if code and code not in seen:
-            seen.add(code)
-            sec_entries.append({
-                "code": code,
-                "title": sm.get("title", ""),
-                "pages": sm.get("printed_pages", ""),
-            })
+        for blk in get_page_blocks(p):
+            sm = blk.get("section_meta", {})
+            if is_es:
+                sm = get_localized_section_meta(sm, lang="es")
+            code = str(sm.get("section_code", ""))
+            if code and code not in seen:
+                seen.add(code)
+                sec_entries.append({
+                    "code": code,
+                    "title": sm.get("title", ""),
+                    "pages": sm.get("printed_pages", ""),
+                })
+
+    is_dense_cover = len(sec_entries) > 8
+    takeaway_cell = (
+        "________________________________________________________________"
+        if is_dense_cover else
+        "________________________________________________________________<br>________________________________________________________________"
+    )
 
     if is_es:
         cover_lines = [
@@ -3686,8 +4427,13 @@ def _render_front_cover_page(
                 "| :--- | :--- | :---: |",
             ])
             for s in sec_entries:
+                sec_cell = (
+                    f"**Sec. {s['code']}:** {s['title']} *(págs. {s['pages']})*"
+                    if is_dense_cover else
+                    f"**Sec. {s['code']}:** {s['title']}<br>*(págs. {s['pages']})*"
+                )
                 cover_lines.append(
-                    f"| **Sec. {s['code']}:** {s['title']}<br>*(págs. {s['pages']})* | ________________________________________________________________<br>________________________________________________________________ | [ SELLO ] |"
+                    f"| {sec_cell} | {takeaway_cell} | [ SELLO ] |"
                 )
     else:
         cover_lines = [
@@ -3713,8 +4459,13 @@ def _render_front_cover_page(
                 "| :--- | :--- | :---: |",
             ])
             for s in sec_entries:
+                sec_cell = (
+                    f"**Sec. {s['code']}:** {s['title']} *(pp. {s['pages']})*"
+                    if is_dense_cover else
+                    f"**Sec. {s['code']}:** {s['title']}<br>*(pp. {s['pages']})*"
+                )
                 cover_lines.append(
-                    f"| **Sec. {s['code']}:** {s['title']}<br>*(pp. {s['pages']})* | ________________________________________________________________<br>________________________________________________________________ | [ STAMP ] |"
+                    f"| {sec_cell} | {takeaway_cell} | [ STAMP ] |"
                 )
 
     return "\n".join(cover_lines).strip()
@@ -3731,18 +4482,17 @@ def build_custom_modular_packet(
     """
     Builds a custom modular student packet and matching teacher answer key page-by-page
     from the Dynamic Page Tray.
+    Supports both:
+      - Multi-section packed pages (each item has 'blocks': [block1, block2, ...], 'page_mode': 'packed')
+      - Standalone single-section pages (1 block or legacy flat dict with 'section_meta')
     Supports English ('en') and authentic Spanish ('es') student handouts.
-    Each item in pages_config specifies:
-      - section_meta: Dict[str, Any]
-      - strategy_type: str (e.g. 'reading_organizer', 'central_idea', 'anti_copycat', 'twr', 'vocab', 'assessment')
-      - strategy_code: str (e.g. 'read_01_cause_effect', 'ci_01_subheading_gist', etc.)
-      - is_scaffolded: bool (per-page scaffolding toggle)
-      - raw_passage_md: str (optional)
     """
     from src.preview_renderer import format_booklet_for_web
-    from pdf_exporter import html_to_pdf_bytes, create_pdf_bundle_zip
+    from pdf_exporter import compile_both_pdfs, html_to_pdf_bytes, create_pdf_bundle_zip
 
-    if not pages_config:
+    all_blocks_flat = [blk for p in (pages_config or []) for blk in get_page_blocks(p)]
+
+    if not pages_config or not all_blocks_flat:
         empty_md = "## Empty Packet\n\nNo pages currently in packet. Add a page to begin."
         empty_html = format_booklet_for_web(empty_md)
         try:
@@ -3756,6 +4506,10 @@ def build_custom_modular_packet(
             "student_packet_html": empty_html,
             "teacher_key_md": empty_md,
             "teacher_key_html": empty_html,
+            "student_pages_md": [],
+            "teacher_pages_md": [],
+            "page_summaries": [],
+            "has_cover": False,
             "student_pdf_bytes": empty_pdf,
             "teacher_pdf_bytes": empty_pdf,
             "bundle_zip_bytes": empty_zip,
@@ -3769,7 +4523,7 @@ def build_custom_modular_packet(
             "lang": lang,
         }
 
-    first_sec = pages_config[0]["section_meta"]
+    first_sec = all_blocks_flat[0]["section_meta"]
     if lang == "es":
         first_sec = get_localized_section_meta(first_sec, lang="es")
 
@@ -3778,8 +4532,8 @@ def build_custom_modular_packet(
     sec_code = str(first_sec.get("section_code", "1.1"))
     sec_title = first_sec.get("title", "Section")
 
-    all_ch_nums = sorted(list(set(p["section_meta"].get("chapter_num", ch_num) for p in pages_config)))
-    all_sec_codes = [str(p["section_meta"].get("section_code", "")) for p in pages_config]
+    all_ch_nums = sorted(list(set(b["section_meta"].get("chapter_num", ch_num) for b in all_blocks_flat)))
+    all_sec_codes = [str(b["section_meta"].get("section_code", "")) for b in all_blocks_flat]
     is_single_sec = len(all_ch_nums) == 1 and len(set(all_sec_codes)) == 1
 
     lang_suffix = "_ES" if lang == "es" else ""
@@ -3791,41 +4545,44 @@ def build_custom_modular_packet(
     else:
         base_filename = f"Custom_Chp{all_ch_nums[0]}-Chp{all_ch_nums[-1]}_Packet{lang_suffix}"
 
-    student_pages_md = []
-    teacher_pages_md = []
+    student_pages_md: List[str] = []
+    teacher_pages_md: List[str] = []
+    page_summaries: List[Dict[str, Any]] = []
 
-    # Optional Cover Page
+    # Optional Cover Page (when printed double-sided, Cover = Page 1 front, so every 2-page spread opens facing!)
     has_cover = bool(include_cover and len(pages_config) >= 2 and cover_mode != "none")
     if has_cover:
         cov_md = _render_front_cover_page(ch_num, ch_title, pages_config, cover_mode, lang=lang)
         if cov_md:
             student_pages_md.append(cov_md)
             teacher_pages_md.append(cov_md)
+            page_summaries.append({
+                "title": "Cover Page",
+                "subtitle": "Packet Cover",
+                "is_cover": True,
+                "is_scaffolded": False,
+                "sec_codes": [],
+            })
 
-    # Render each page
+    # Render each page (packed multi-section or standalone single-section)
     for idx, p_cfg in enumerate(pages_config, 1):
-        s_meta = p_cfg["section_meta"]
-        s_type = p_cfg.get("strategy_type", "central_idea")
-        s_code = p_cfg.get("strategy_code", "ci_01_subheading_gist")
-        is_scaf = bool(p_cfg.get("is_scaffolded", False))
-        raw_md = p_cfg.get("raw_passage_md", "")
-
-        handout = build_standalone_strategy_handout(
-            section_meta=s_meta,
-            strategy_category=s_type,
-            strategy_code=s_code,
-            markdown_text=raw_md,
-            is_scaffolded=is_scaf,
+        res = build_packed_page_content(
+            page_cfg=p_cfg,
+            footer_mode=footer_mode,
             lang=lang,
-            selected_paragraphs=p_cfg.get("selected_paragraphs"),
-            cloze_density=p_cfg.get("cloze_density", "standard"),
         )
-
-        std_md = handout["student_scaffolded_md" if is_scaf else "student_standard_md"]
-        ex_md = handout["exemplar_md"]
-
-        student_pages_md.append(std_md)
-        teacher_pages_md.append(ex_md)
+        p_blocks = get_page_blocks(p_cfg)
+        side = p_cfg.get("spread_side", "")
+        side_tag = " (Left)" if (p_cfg.get("page_mode") == "packed" and side == "left") else (" (Right)" if (p_cfg.get("page_mode") == "packed" and side == "right") else "")
+        student_pages_md.append(res["student_md"])
+        teacher_pages_md.append(res["teacher_md"])
+        page_summaries.append({
+            "title": f"Page {idx}: {res['page_title']}{side_tag}",
+            "subtitle": res["page_subtitle"],
+            "is_cover": False,
+            "is_scaffolded": any(bool(b.get("is_scaffolded", False)) for b in p_blocks),
+            "sec_codes": res["sec_codes"],
+        })
 
     full_student_md = "\n\n[PAGE_BREAK]\n\n".join(student_pages_md)
     full_teacher_md = "\n\n[PAGE_BREAK]\n\n".join(teacher_pages_md)
@@ -3834,8 +4591,12 @@ def build_custom_modular_packet(
     full_teacher_html = format_booklet_for_web(full_teacher_md)
 
     try:
-        student_pdf = html_to_pdf_bytes(full_student_html, title=f"{base_filename} - Student Packet")
-        teacher_pdf = html_to_pdf_bytes(full_teacher_html, title=f"{base_filename} - Teacher Answer Key")
+        student_pdf, teacher_pdf = compile_both_pdfs(
+            full_student_html,
+            f"{base_filename} - Student Packet",
+            full_teacher_html,
+            f"{base_filename} - Teacher Answer Key",
+        )
         bundle_zip = create_pdf_bundle_zip({
             f"{base_filename}_Student_Packet.pdf": student_pdf,
             f"{base_filename}_Teacher_Answer_Key.pdf": teacher_pdf,
@@ -3853,6 +4614,7 @@ def build_custom_modular_packet(
         "teacher_key_html": full_teacher_html,
         "student_pages_md": student_pages_md,
         "teacher_pages_md": teacher_pages_md,
+        "page_summaries": page_summaries,
         "has_cover": has_cover,
         "student_pdf_bytes": student_pdf,
         "teacher_pdf_bytes": teacher_pdf,
@@ -3864,4 +4626,5 @@ def build_custom_modular_packet(
         "primary_chapter_title": ch_title,
         "primary_section_code": sec_code,
         "primary_section_title": sec_title,
+        "lang": lang,
     }

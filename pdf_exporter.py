@@ -54,6 +54,16 @@ PRINT_PAGE_CSS = """
         box-shadow: none !important;
         margin-bottom: 0.5rem !important;
     }
+    .ws-packed-page {
+        box-shadow: none !important;
+        margin-bottom: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    .ws-packed-block {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
 }
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
