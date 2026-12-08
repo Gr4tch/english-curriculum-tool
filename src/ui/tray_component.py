@@ -1213,6 +1213,10 @@ export default function(component) {
   };
 
   tileEls.forEach((el, idx) => {
+    el.addEventListener("dragstart", (ev) => {
+      ev.preventDefault();
+    });
+
     el.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0) return;
       if (ev.target && ev.target.closest && ev.target.closest(".tray-delete-btn")) {
