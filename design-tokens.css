@@ -931,3 +931,16 @@ body {
     box-shadow: none !important;
   }
 }
+
+
+/* === STREAMLIT RUNTIME OVERRIDES === */
+
+/* Keyboard Accessibility: visible focus ring on card containers when overlay button is focused */
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.hero-card),
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.tile-card),
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.tray-card),
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.inspector-tile) {
+    outline: 3px solid #2563eb !important;
+    outline-offset: 2px !important;
+    border-radius: 10px !important;
+}

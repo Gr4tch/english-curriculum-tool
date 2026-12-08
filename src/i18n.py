@@ -5,7 +5,14 @@ Ensures that when the language toggle is set to 'Español', all student workshee
 renders with authentic academic Spanish terminology.
 """
 
-from typing import Dict, Any
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Dict, Any, Optional
+
+logger = logging.getLogger(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 STRINGS: Dict[str, Dict[str, str]] = {
     "en": {
@@ -124,7 +131,7 @@ STRINGS: Dict[str, Dict[str, str]] = {
         "cause_effect_directions": "{prefix} completa la tabla de **Causa y efecto histórico** con información específica de las páginas {pages}.",
         "cause_header": "Causa histórica<br>¿Qué ocurrió primero?",
         "effect_header": "Efecto histórico<br>¿Qué ocurrió como resultado?",
-        "say_something_directions": "{prefix} detente después de cada subtítulo para **'¡Dí algo!'** en 1 oración completa respondiendo la pregunta orientadora.",
+        "say_something_directions": "{prefix} detente después de cada subtítulo para **'¡Di algo!'** en 1 oración completa respondiendo la pregunta orientadora.",
         "say_something_starter": "Inicio de oración: En esta parte de la lectura, {gist}",
         "cloze_directions": "{prefix} completa los términos históricos que faltan en cada enunciado guiado de las páginas {pages}.",
         "cloze_whole_section_directions_std": "{prefix} a medida que lees la sección en tu libro de texto (páginas {pages}), completa cada espacio en blanco con el término histórico correcto para completar la lectura.",
@@ -197,14 +204,18 @@ SPANISH_STRATEGY_NAMES: Dict[str, str] = {
     # Central Idea
     "Subheading Gists → Whole-Section Central Idea": "Ideas clave por subtítulo → Idea central",
     "Subheading Gists → Central Idea": "Ideas clave por subtítulo → Idea central",
+    "Subheading Gists": "Ideas clave por subtítulo",
     "Box & Bullets (Topic + Author's Point = Central Idea)": "Cuadro y viñetas (Idea central + 3 detalles)",
     "Box & Bullets (Central Idea + 3 Details)": "Cuadro y viñetas (Idea central + 3 detalles)",
+    "Box & Bullets": "Cuadro y viñetas",
     "Historical 'What Happened? + So What?' Synthesis": "'¿Qué ocurrió? + ¿Qué importancia tuvo?'",
     "'What Happened? + So What?'": "'¿Qué ocurrió? + ¿Qué importancia tuvo?'",
+    "What? + So What?": "'¿Qué ocurrió? + ¿Qué importancia tuvo?'",
     "Claim–Evidence–Reasoning (CER) Central Idea Frame": "Afirmación–Evidencia–Razonamiento (AER)",
     "Claim–Evidence–Reasoning (CER)": "Afirmación–Evidencia–Razonamiento (AER)",
     "Claim-Evidence-Reasoning (CER) Central Idea Frame": "Afirmación–Evidencia–Razonamiento (AER)",
     "Claim-Evidence-Reasoning (CER)": "Afirmación–Evidencia–Razonamiento (AER)",
+    "CER Frame": "Afirmación–Evidencia–Razonamiento (AER)",
     "Cornell Notes": "Notas Cornell (2 columnas)",
 
     # Reading Organizers
@@ -213,10 +224,11 @@ SPANISH_STRATEGY_NAMES: Dict[str, str] = {
     "Cause & Effect": "Causa y efecto histórico",
     "Multi-Section Cause & Effect": "Causa y efecto multisección",
     "Multi-Section Cause & Effect Synthesis": "Síntesis de causa y efecto multisección",
-    "'Say Something!' Subheading Check-Ins (Stop & Jot)": "¡Dí algo! (Reacción por subtítulo)",
-    "'Say Something!' by Subheading": "¡Dí algo! (Reacción por subtítulo)",
-    "Say Something! (Stop & Jot)": "¡Dí algo! (Reacción por subtítulo)",
-    "Say Something!": "¡Dí algo! (Reacción por subtítulo)",
+    "'Say Something!' Subheading Check-Ins (Stop & Jot)": "¡Di algo! (Reacción por subtítulo)",
+    "'Say Something!' by Subheading": "¡Di algo! (Reacción por subtítulo)",
+    "Say Something! (Stop & Jot)": "¡Di algo! (Reacción por subtítulo)",
+    "Say Something!": "¡Di algo! (Reacción por subtítulo)",
+    "'Say Something!' Jot": "¡Di algo! (Reacción por subtítulo)",
     "Guided Cloze Notes by Subheading (Key Concepts)": "Notas guiadas (Cloze)",
     "Guided Cloze Notes": "Notas guiadas (Cloze)",
     "Whole-Section CLOZE Reading (Full-Passage Active Reading)": "Lectura CLOZE de la sección completa",
@@ -225,13 +237,16 @@ SPANISH_STRATEGY_NAMES: Dict[str, str] = {
     "Text Structure: Chronological Sequence / Event Tracker": "Secuencia cronológica",
     "Chronological Sequence": "Secuencia cronológica",
     "Chronological Sequence Timeline": "Secuencia cronológica",
+    "Chronological Timeline": "Línea de tiempo cronológica",
     "Text Structure: Competing Perspectives / Compare & Contrast": "Comparar perspectivas históricas",
     "Competing Perspectives Matrix": "Comparar perspectivas históricas",
     "Compare Perspectives": "Comparar perspectivas históricas",
+    "Dual Perspectives": "Perspectivas opuestas",
 
     # Anti-Copycat / Printed Main Idea Modes
     "Mode A: 'Prove the Textbook's Main Idea' (Pre-Print & Cite Evidence)": "Demostrar la idea principal del libro",
     "Prove the Textbook's Main Idea": "Demostrar la idea principal del libro",
+    "Prove It!": "Demostrar la idea principal",
     "Mode B: 'Subheading Central Ideas' (Target the Unprinted Subsections)": "Enfoque por subtítulo",
     "Subheading Central Ideas": "Enfoque por subtítulo",
     "Subheading Focus": "Enfoque por subtítulo",
@@ -251,10 +266,22 @@ SPANISH_STRATEGY_NAMES: Dict[str, str] = {
     "Appositives": "Aposiciones (Frases explicativas entre comas)",
     "Appositive Phrases": "Aposiciones (Frases explicativas entre comas)",
     "Single-Paragraph Outline (SPO – Topic Sentence + 4 Notes + Clincher)": "Esquema de un solo párrafo (EOP)",
+    "Single-Paragraph Outline (SPO — Topic Sentence + 4 Notes + Clincher)": "Esquema de un solo párrafo (EOP)",
     "Single-Paragraph Outline (SPO)": "Esquema de un solo párrafo (EOP)",
+    "None (Pure Central Idea & Historical Literacy Focus — Default)": "Ninguna (Enfoque puro en idea central)",
 
-    # Vocab and Assessment
+    # Vocab, Reading Modes & Assessment
     "Vocabulary Practice": "Práctica de vocabulario",
+    "Vocab Deep Dive": "Análisis de vocabulario",
+    "Compact Official Textbook Vocabulary Box (2–4 Terms from pp. R44–R58)": "Cuadro compacto de vocabulario oficial",
+    "Built-In '#3 Determine Word Meaning' Context Check (1 Fast Question)": "Verificación de significado en contexto",
+    "Embedded Terms Only (Bold Terms Woven Into Reading Questions)": "Términos integrados en las preguntas",
+    "No Vocabulary Section (Zero Vocab — Maximum Space for History Content)": "Sin sección de vocabulario",
+    "Partner Chunked Reading (Turn & Talk + Collaborative Writing)": "Lectura en parejas (Turn & Talk)",
+    "Whole-Class Teacher Read-Aloud (Whole-Class Pause & Jot)": "Lectura guiada en voz alta",
+    "Independent Reading with Paragraph Locators ([¶1]..[¶N])": "Lectura independiente con localizadores",
+    "Flexible Reading Mode (Daily Mix: Read-Aloud, Partner, or Independent)": "Modo de lectura flexible",
+    "Custom Routine / Other (Teacher-Specified Directions)": "Rutina personalizada",
     "Section Assessment": "Evaluación de la sección",
     "Section Check & Quiz": "Evaluación de la sección",
 
@@ -262,11 +289,35 @@ SPANISH_STRATEGY_NAMES: Dict[str, str] = {
     "Critical Thinking": "Pensamiento crítico",
     "Read and Infer: Target Question": "Leer e inferir: Pregunta clave",
     "Read & Infer: Target Question": "Leer e inferir: Pregunta clave",
+    "Read & Infer (Target Question)": "Leer e inferir: Pregunta clave",
     "Read and Infer: Choice Menu": "Leer e inferir: Menú de opciones",
     "Read & Infer: Choice Menu": "Leer e inferir: Menú de opciones",
+    "Read & Infer (Choice Menu)": "Leer e inferir: Menú de opciones",
     "Problem - Solution": "Problema - Solución",
     "DOK Questions (Level 1–2–3 Ladder)": "Preguntas DOK (Escalera de niveles 1–2–3)",
+    "DOK Questions (1–2–3 Question Ladder)": "Preguntas DOK (Escalera de niveles 1–2–3)",
     "DOK Questions": "Preguntas DOK",
+}
+
+SPANISH_ESSENTIAL_QUESTIONS: Dict[str, str] = {
+    "1": "¿Cómo interactuaron y se transformaron las distintas culturas de América del Norte antes y después del contacto europeo?",
+    "2": "¿Por qué las potencias europeas exploraron y compitieron por territorios en América?",
+    "3": "¿Cómo influyeron la geografía, la religión y la economía en el desarrollo de las trece colonias?",
+    "4": "¿Cómo moldearon la vida colonial el gobierno, el comercio y los conflictos por la tierra?",
+    "5": "¿Por qué los colonos estadounidenses declararon su independencia de Gran Bretaña?",
+    "6": "¿Cómo lograron los estadounidenses ganar la Guerra de Independencia y qué significó la victoria para la nueva nación?",
+    "7": "¿Cómo equilibró la Constitución el poder del gobierno nacional y los derechos de los ciudadanos?",
+    "8": "¿Qué desafíos internos y externos enfrentaron los primeros presidentes de los Estados Unidos?",
+    "9": "¿Cómo transformaron la expansión territorial y los conflictos de la era de Jefferson a la joven república?",
+    "10": "¿Cómo cambiaron la industria, el transporte y la tecnología la vida en los Estados Unidos?",
+    "11": "¿Cómo afectaron la democracia jacksoniana y los conflictos sobre los derechos de los estados a la nación?",
+    "12": "¿Cómo impulsaron la expansión hacia el oeste y los movimientos de reforma social el cambio en el siglo XIX?",
+    "13": "¿Cómo profundizaron las diferencias económicas y la esclavitud la división entre el Norte y el Sur?",
+    "14": "¿Por qué fracasaron los compromisos políticos y estalló la Guerra Civil?",
+    "15": "¿Qué estrategias, batallas y decisiones cambiaron el rumbo de la Guerra Civil?",
+    "16": "¿Cómo intentó la Reconstrucción reunir a la nación y ampliar los derechos civiles después de la Guerra Civil?",
+    "17": "¿Cómo transformaron la industrialización y la expansión hacia el oeste a los Estados Unidos después de 1865?",
+    "18": "¿Qué principios sobre los derechos humanos y el propósito del gobierno establece la Declaración de Independencia?",
 }
 
 
@@ -277,8 +328,9 @@ def t(key: str, lang: str = "en", **kwargs) -> str:
     if kwargs:
         try:
             return template.format(**kwargs)
-        except Exception:
-            return template
+        except Exception as e:
+            logger.warning(f"i18n format error for key '{key}' (lang={lang}): {e}")
+            return re.sub(r"\{[a-zA-Z0-9_]+\}", "", template)
     return template
 
 
@@ -294,34 +346,42 @@ def get_localized_strategy_name(name: str, lang: str = "en") -> str:
 # SPANISH CATALOG AND MARKDOWN LOOKUP HELPERS
 # ─────────────────────────────────────────────────────────────────────────────
 
-_SPANISH_CATALOG_CACHE = None
-_SPANISH_LOOKUP_MAP = None
+_SPANISH_CATALOG_CACHE: Optional[list] = None
+_SPANISH_CATALOG_MTIME: float = -1.0
+_SPANISH_LOOKUP_MAP: Optional[dict] = None
 
 
 def get_spanish_catalog() -> list:
-    """Returns the parsed Spanish catalog list, caching in memory."""
-    global _SPANISH_CATALOG_CACHE
-    if _SPANISH_CATALOG_CACHE is None:
-        import json
-        from pathlib import Path
-        p = Path("output/spanish/catalog.json")
-        if p.exists():
-            _SPANISH_CATALOG_CACHE = json.loads(p.read_text(encoding="utf-8"))
-        else:
-            _SPANISH_CATALOG_CACHE = []
+    """Returns the parsed Spanish catalog list, reloading automatically if file mtime changes."""
+    global _SPANISH_CATALOG_CACHE, _SPANISH_CATALOG_MTIME, _SPANISH_LOOKUP_MAP
+    p = PROJECT_ROOT / "output" / "spanish" / "catalog.json"
+    if not p.exists():
+        return []
+    mtime = p.stat().st_mtime
+    if _SPANISH_CATALOG_CACHE is None or mtime != _SPANISH_CATALOG_MTIME:
+        _SPANISH_CATALOG_CACHE = json.loads(p.read_text(encoding="utf-8"))
+        _SPANISH_CATALOG_MTIME = mtime
+        _SPANISH_LOOKUP_MAP = None
     return _SPANISH_CATALOG_CACHE
 
 
 def get_spanish_section_lookup() -> dict:
     """Returns a map of (chapter_num, str(section_code)) -> section dict."""
     global _SPANISH_LOOKUP_MAP
+    cat = get_spanish_catalog()
     if _SPANISH_LOOKUP_MAP is None:
-        cat = get_spanish_catalog()
         _SPANISH_LOOKUP_MAP = {
             (s["chapter_num"], str(s["section_code"]).strip()): s
             for s in cat
         }
     return _SPANISH_LOOKUP_MAP
+
+
+def get_localized_essential_question(chapter_num: int, default_eq: str = "", lang: str = "en") -> str:
+    """Returns the localized Chapter Essential Question for cover pages."""
+    if lang == "es":
+        return SPANISH_ESSENTIAL_QUESTIONS.get(str(chapter_num), default_eq)
+    return default_eq
 
 
 def get_localized_section_meta(section_meta: Dict[str, Any], lang: str = "en") -> Dict[str, Any]:

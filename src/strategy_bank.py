@@ -141,7 +141,7 @@ PRINTED_MAIN_IDEA_MODES: List[Dict[str, str]] = [
   ............................................................................................................................................""",
         "exemplar_md": """**Student Exemplar:**
 - **Proof 1 (PROBLEMS ARISE, p. 178):** Following the war, King George III issued the Proclamation of 1763, which legally forbade American settlers from moving west of the Appalachian Mountains.
-- **Proof 2 (SOLDIERS IN THE COLONIES, p. 178):** Parliament passed the Quartering Act of 1765, requiring local colonial governments and citizens to supply barracks and housing for 10,000 British troops.""",
+- **Proof 2 (SOLDIERS IN THE COLONIES, p. 178):** Parliament passed the Quartering Act of 1765, requiring local governments and colonists to provide housing for British soldiers in barracks, inns, homes, or stables.""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **Proof 1 Stem (p. 178, ¶3):** The British government restricted colonists by issuing the... [Word Bank: Proclamation of 1763, Appalachian Mountains]
 - **Proof 2 Stem (p. 178, ¶5):** Parliament exerted military control by passing the... [Word Bank: Quartering Act, soldiers, housing]""",
@@ -203,13 +203,13 @@ READING_ORGANIZERS: List[Dict[str, str]] = [
         "description": "Two-column graphic organizer where students connect explicit historical causes to their colonial/national effects across the section's subheadings.",
         "visual_preview_md": """| HISTORICAL CAUSE (Action / Policy / Event) | HISTORICAL EFFECT (Colonial Reaction / Outcome) |
 | :--- | :--- |
-| **Cause 1:** Britain stationed 10,000 soldiers in the colonies and passed the Quartering Act (p. 178). | **Effect 1:** .........................................................................<br>......................................................................................... |
-| **Cause 2:** .........................................................................<br>......................................................................................... | **Effect 2:** Pontiac led Native American attacks on British frontier forts (p. 179). |""",
+| **Cause 1:** Britain moved soldiers into port cities and passed the Quartering Act of 1765 (p. 178). | **Effect 1:** .........................................................................<br>......................................................................................... |
+| **Cause 2:** .........................................................................<br>......................................................................................... | **Effect 2:** Settlers crossing the Appalachians weakened the Covenant Chain agreement (p. 179). |""",
         "exemplar_md": """**Student Exemplar:**
 | HISTORICAL CAUSE (Action / Policy / Event) | HISTORICAL EFFECT (Colonial Reaction / Outcome) |
 | :--- | :--- |
-| **Cause 1:** Britain stationed 10,000 soldiers in the colonies and passed the Quartering Act (p. 178). | **Effect 1:** Colonists, especially in New York, felt their rights were violated and assemblies refused to pay for soldiers' supplies. |
-| **Cause 2:** British settlers moved onto Native American lands west of the Appalachian Mountains without compensation (p. 179). | **Effect 2:** Pontiac led Native American attacks on British frontier forts, prompting the Proclamation of 1763. |""",
+| **Cause 1:** Britain moved soldiers into port cities and passed the Quartering Act of 1765 (p. 178). | **Effect 1:** Colonists resented housing soldiers, and the New York colonial assembly refused to enforce the act. |
+| **Cause 2:** Colonists continued settling west of the Appalachian Mountains despite the Proclamation of 1763 (p. 179). | **Effect 2:** This migration weakened the Covenant Chain agreement between the Iroquois League and northern colonies. |""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **Effect 1 Starter:** *As a result,* ____________________________________
 - **Cause 2 Starter:** *Because* _______________________________________""",
@@ -229,7 +229,7 @@ READING_ORGANIZERS: List[Dict[str, str]] = [
 | Section & Subheading | Historical Cause (Action / Policy / Event) | Historical Effect (Reaction / Outcome) |
 | :--- | :--- | :--- |
 | **Sec 1.1 • 1. PROBLEMS ARISE** | King George III wanted to maintain control after the French and Indian War. | Colonists grew resentful of royal proclamations restricting western expansion. |
-| **Sec 1.1 • 2. SOLDIERS IN THE COLONIES** | Britain stationed 10,000 soldiers in colonial towns to enforce royal rule. | Parliament passed the Quartering Act forcing colonists to house British troops. |
+| **Sec 1.1 • 2. SOLDIERS IN THE COLONIES** | Britain moved soldiers into port cities such as New York and Boston to enforce laws. | Parliament passed the Quartering Act of 1765 forcing colonists to house British soldiers. |
 | **Sec 1.2 • 3. WAR DEBT** | Britain accumulated massive debt from the French and Indian War. | Prime Minister George Grenville decided to tax the colonies directly for revenue. |""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **Odd Row Starters:** *As a result,* ____________________________________
@@ -248,7 +248,7 @@ READING_ORGANIZERS: List[Dict[str, str]] = [
   *Stop & Jot:* Why did American colonists view the presence of British peacetime soldiers with suspicion?
   _________________________________________________________________________________""",
         "exemplar_md": """**Student Exemplar:**
-- **PROBLEMS ARISE (p. 178):** The most serious problem was that Britain was left with massive war debt of over 130 million pounds, while gaining a vast frontier that was expensive to defend.
+- **PROBLEMS ARISE (p. 178):** Britain was weighed down by debt from the French and Indian War and wanted to keep peace by limiting contact between colonists and Native Americans.
 - **SOLDIERS IN THE COLONIES (p. 178):** Colonists feared the soldiers were stationed in colonial cities not to protect them from enemies, but to enforce royal laws and strip away colonial self-government.""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **Subheading 1 Stem:** Great Britain's most urgent problem was [paying off wartime debts / governing new territory].
@@ -260,7 +260,7 @@ READING_ORGANIZERS: List[Dict[str, str]] = [
         "short_name": "Guided Cloze Notes",
         "requires_audit": "always_valid",
         "description": "Structured statements organized by subheading where students fill in essential historical terms and answer a synthesis check.",
-        "visual_preview_md": """*Word Bank: Proclamation of 1763, debt, Quartering Act, Appalachian, 10,000*
+        "visual_preview_md": """*Word Bank: Proclamation of 1763, debt, Quartering Act, Appalachian, soldiers*
 
 **1. PROBLEMS ARISE & SOLDIERS (p. 178):**
 Following the French and Indian War, Great Britain had huge war ______________. To maintain control, Parliament kept ______________ troops stationed in the colonies and passed the ______________, requiring colonists to house them.
@@ -269,13 +269,13 @@ Following the French and Indian War, Great Britain had huge war ______________. 
 To prevent further conflicts with Native Americans, King George issued the ______________, forbidding settlers from moving west of the ______________ Mountains.""",
         "exemplar_md": """**Student Exemplar:**
 **1. PROBLEMS ARISE & SOLDIERS (p. 178):**
-Following the French and Indian War, Great Britain had huge war **debt**. To maintain control, Parliament kept **10,000** troops stationed in the colonies and passed the **Quartering Act**, requiring colonists to house them.
+Following the French and Indian War, Great Britain was weighed down by war **debt**. To enforce laws in port cities, Parliament moved **soldiers** to the colonies and passed the **Quartering Act**, requiring colonists to house them.
 
 **2. A PROCLAMATION LINE (p. 179):**
 To prevent further conflicts with Native Americans, King George issued the **Proclamation of 1763**, forbidding settlers from moving west of the **Appalachian** Mountains.""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - Word bank included directly on page.
-- First letter clues provided for struggling readers: d____ (debt), Q________ Act (Quartering Act).""",
+- Clean blank lines accompanied by a Word Bank (zero first-letter giveaways, per department scaffolding policy).""",
     },
     {
         "code": "read_04_sequence_timeline",
@@ -286,16 +286,16 @@ To prevent further conflicts with Native Americans, King George issued the **Pro
         "visual_preview_md": """| CHRONOLOGICAL ORDER | HISTORICAL EVENT & PAGE | WHAT OCCURRED? (Brief Summary) |
 | :---: | :--- | :--- |
 | **STEP 1** | 1763: Treaty of Paris & Debt (p. 178) | Britain defeats France and gains Canada and land east of Mississippi. |
-| **STEP 2** | Spring 1763: Pontiac's War (p. 179) | .................................................................................................... |
+| **STEP 2** | 1763: Proclamation of 1763 (p. 178) | .................................................................................................... |
 | **STEP 3** | Fall 1763: Proclamation of 1763 (p. 179) | .................................................................................................... |""",
         "exemplar_md": """**Student Exemplar:**
 | CHRONOLOGICAL ORDER | HISTORICAL EVENT & PAGE | WHAT OCCURRED? (Brief Summary) |
 | :---: | :--- | :--- |
 | **STEP 1** | 1763: Treaty of Paris & Debt (p. 178) | Britain defeats France and gains Canada and land east of Mississippi. |
-| **STEP 2** | Spring 1763: Pontiac's War (p. 179) | Ottawa chief Pontiac unites tribes to attack British forts to defend lands. |
+| **STEP 2** | 1763: Proclamation of 1763 (p. 178) | King George III required colonists to stay east of the Appalachian Mountains to keep the peace. |
 | **STEP 3** | Fall 1763: Proclamation of 1763 (p. 179) | King George forbids colonial settlement west of the Appalachians to calm frontier. |""",
         "scaffolded_md": """*Scaffolded Support Elements:*
-- **Step 2 Starter:** Pontiac and Native allies attacked British forts because... [Word Bank: settlements, frontier, defend]
+- **Step 2 Starter:** King George III issued the Proclamation of 1763 because... [Word Bank: Appalachian, peace, freedom]
 - **Step 3 Starter:** The British government reacted to the rebellion by issuing... [Word Bank: Proclamation, forbid, Appalachians]""",
     },
     {
@@ -367,7 +367,7 @@ ________________________________________________________________________________
 - **20. Native** (2. SOLDIERS IN THE COLONIES, ¶6)
 
 **Section Comprehension Questions Exemplar:**
-- **Q1 (Origins of Conflict):** Great Britain faced massive war debt of over 130 million pounds and costly conflicts with Native Americans, leading King George III to issue the Proclamation of 1763 [p. 178, ¶5].
+- **Q1 (Origins of Conflict):** Great Britain was weighed down by debt from the French and Indian War and sought to limit contact between colonists and Native Americans, leading King George III to issue the Proclamation of 1763 [p. 178, ¶3–¶5].
 - **Q2 (Colonial Reactions):** Colonists feared peacetime soldiers were stationed in port cities to intimidate citizens and enforce oppressive royal taxes without colonial consent [p. 179, ¶2].""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **Word Bank (20 Terms):** Complete alphabetized 20-word bank printed at the top of Page 1.
@@ -634,8 +634,8 @@ ________________________________________________________________________________
 > *Was King George III's Proclamation of 1763 a reasonable decision to keep peace, or an unfair restriction on colonists? Explain with evidence.*
 
 **Step 1: Text Clues (What the book says):**
-- *Clue 1 (p. 178):* Britain faced massive war debt after the French and Indian War and stationed 10,000 troops in America.
-- *Clue 2 (p. 179):* Pontiac's War showed that settlers crossing the mountains would provoke costly frontier warfare with Native Americans.
+- *Clue 1 (p. 178):* Britain was weighed down by debt after the French and Indian War and could not afford to send soldiers to enforce the western boundary.
+- *Clue 2 (p. 179):* Colonists continued settling west of the Appalachians, weakening the Covenant Chain agreement with the Iroquois League.
 
 **Step 2: My Reasoning (What these clues suggest):**
 From the British perspective, preventing settlement was a cost-saving security measure, but colonists who fought for that land felt cheated out of their economic future.
@@ -673,7 +673,7 @@ ________________________________________________________________________________
 > *Was life on the frontier equally secure for British authorities, colonial settlers, and Native Americans? Give examples.*
 
 **Step 1: Text Clues:**
-- *Clue 1 (p. 178):* Chief Pontiac attacked 13 British forts because settlers encroached on Native American territory.
+- *Clue 1 (p. 178):* King George III wanted to keep the peace and limit contact between Native Americans and colonists after the French and Indian War.
 - *Clue 2 (p. 179):* King George issued the Proclamation of 1763 to stop settlers, but many ignored the line and moved anyway.
 
 **Step 2: My Reasoning:**
@@ -728,7 +728,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________""",
         "exemplar_md": """**Student Exemplar:**
 - **DOK Level 1 (Recall):** (1a) King George III issued the Proclamation of 1763 banning settlement west of the Appalachians [p. 178]. (1b) Parliament passed the Quartering Act of 1765 forcing colonists to house and supply British troops [pp. 178–179].
-- **DOK Level 2 (Concept):** Because many colonists ignored the Proclamation of 1763, Britain stationed 10,000 soldiers in the colonies and passed the Quartering Act to enforce royal authority [pp. 178–179].
+- **DOK Level 2 (Concept):** Because Britain wanted to enforce laws in eastern port cities, Parliament moved soldiers there and passed the Quartering Act of 1765, causing tension and refusal in New York [p. 178].
 - **DOK Level 3 (Strategic Claim & Evidence):** The Quartering Act had a greater impact on daily colonial resistance because placing armed British troops in port cities like New York and Boston turned a distant border dispute into a direct clash over colonial rights, as shown on page 179 when the New York assembly refused to enforce the law.""",
         "scaffolded_md": """*Scaffolded Support Elements:*
 - **DOK 1 Support:** Includes section Word Bank and guided cloze fill-in statements for each subheading.

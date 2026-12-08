@@ -6,7 +6,7 @@ import pymupdf
 def extract_spanish_glossary():
     pdf_path = Path("input/Historias Americanas.pdf")
     doc = pymupdf.open(str(pdf_path))
-    
+
     glossary = {}
     for p_idx in range(637, 647):
         txt = doc[p_idx].get_text()
@@ -22,7 +22,7 @@ def extract_spanish_glossary():
             defn = re.sub(r'(\w+)-\s+(\w+)', r'\1\2', defn)
             if term and defn:
                 glossary[term] = defn
-                
+
     out_path = Path("output/spanish/glossary.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(glossary, ensure_ascii=False, indent=2), encoding="utf-8")

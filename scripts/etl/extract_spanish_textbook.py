@@ -11,7 +11,6 @@ Outputs:
 """
 
 import sys
-import os
 import re
 import json
 import logging
@@ -84,7 +83,7 @@ def parse_toc_index(doc: pymupdf.Document) -> dict:
     ch_toc_map = {}
     current_ch = 1
     for pno in range(5, 16):
-        lines = [clean for l in doc[pno].get_text().split("\n") if (clean := l.strip())]
+        lines = [clean for ln in doc[pno].get_text().split("\n") if (clean := ln.strip())]
         i = 0
         while i < len(lines):
             line = lines[i]

@@ -92,10 +92,10 @@ def lookup_spanish_def(w: str) -> str:
 def enrich_catalog():
     cat_path = Path("output/spanish/catalog.json")
     catalog = json.loads(cat_path.read_text(encoding="utf-8"))
-    
+
     total_vocab = 0
     enriched_vocab = 0
-    
+
     for sec in catalog:
         clean_vocab_list = []
         for v in sec.get("official_vocab", []):
@@ -108,7 +108,7 @@ def enrich_catalog():
                     w = "Partido de Suelo Libre"
                 else:
                     continue
-            
+
             defn = lookup_spanish_def(w)
             if not defn:
                 # If still not found, check if existing definition is already descriptive
@@ -117,7 +117,7 @@ def enrich_catalog():
                     defn = cur_d
                 else:
                     defn = f"Concepto y término histórico fundamental estudiado en las páginas {sec['printed_pages']}."
-            
+
             clean_vocab_list.append({
                 "word": w,
                 "type": v.get("type", "Vocabulario de contenido"),
@@ -127,7 +127,7 @@ def enrich_catalog():
             total_vocab += 1
             if not defn.startswith("Concepto y término histórico fundamental"):
                 enriched_vocab += 1
-                
+
         sec["official_vocab"] = clean_vocab_list
 
     cat_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")

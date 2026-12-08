@@ -1,0 +1,750 @@
+{
+  "1.1": {
+    "printed_main_idea": "After the French and Indian War, the British government enacted laws that restricted some of the colonies' freedoms.",
+    "exemplar_central_idea": "Although colonists felt optimistic after helping Britain win the French and Indian War, King George III and Parliament angered both western settlers and eastern city residents by passing the Proclamation of 1763 and the Quartering Act of 1765 to control the colonies.",
+    "scaffolded_central_idea_stem": "Although colonists were optimistic after the French and Indian War, tensions grew because King George III passed the _________________________ (which banned settling west of the Appalachians) and Parliament passed the _________________________ (which forced colonists to house British soldiers).",
+    "word_bank": [
+      "Proclamation of 1763",
+      "Quartering Act",
+      "Appalachian Mountains",
+      "militias",
+      "Covenant Chain",
+      "freedoms"
+    ],
+    "subheadings": [
+      {
+        "name": "PROBLEMS ARISE (p. 178)",
+        "gist": "King George III issued the Proclamation of 1763 to ban colonial settlement west of the Appalachian Mountains and keep peace with Native Americans.",
+        "cause": "After the costly French and Indian War, King George III wanted to maintain control of the colonies and limit conflict between colonists and Native Americans.",
+        "effect": "The king issued the **Proclamation of 1763**, ordering colonists to stay east of the Appalachian Mountains, which angered western settlers.",
+        "say_something_q": "Why did King George III issue the Proclamation of 1763, and how did western settlers react to it?",
+        "cloze_stmt": "To prevent costly fighting with Native Americans after the war, King George III issued the _________________________, which banned colonists from settling west of the _________________________ Mountains.",
+        "citation": "[p. 178, \"PROBLEMS ARISE\", ¶3–4]"
+      },
+      {
+        "name": "SOLDIERS IN THE COLONIES (pp. 178–179)",
+        "gist": "Parliament passed the Quartering Act in 1765 requiring colonists to house British troops in port cities, while western migration strained the Covenant Chain.",
+        "cause": "Britain moved soldiers into port cities like New York and Boston to enforce laws and passed the **Quartering Act (1765)** requiring colonists to house them.",
+        "effect": "The New York assembly refused to enforce the law, and the presence of troops provoked hostility among civilians who began identifying more as Americans.",
+        "say_something_q": "What did the Quartering Act of 1765 require, and how did it affect relations between British soldiers and colonial civilians?",
+        "cloze_stmt": "In 1765, Parliament passed the _________________________, forcing colonists in port cities like New York and Boston to provide housing for British soldiers in inns, stables, and barns.",
+        "citation": "[pp. 178–179, \"SOLDIERS IN THE COLONIES\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Government (King George III & Parliament)",
+      "side_a_point": "Believed the colonies existed to support the mother country, needed to stay east of the Appalachians to keep peace, and should house British troops enforcing the law [p. 178, ¶3; p. 179, ¶1].",
+      "side_b_label": "American Colonists (Western Settlers & Port Cities)",
+      "side_b_point": "Felt the Proclamation of 1763 restricted their freedom to expand westward and resented being forced to house peacetime soldiers under the Quartering Act [p. 178, ¶4; p. 179, ¶3–4]."
+    },
+    "reading_check_a": "The Proclamation of 1763 aimed to limit contact and keep peace between colonists and Native Americans by banning settlement west of the Appalachians [p. 178, ¶3–4]; the Quartering Act required colonists to provide housing for British soldiers enforcing laws in port cities [pp. 178–179, ¶1–3].",
+    "skill_q2_a": "Both eastern and western colonists felt British laws restricted their freedoms: western settlers objected to the Proclamation of 1763 blocking westward expansion [p. 178, ¶4], while eastern city residents resented being forced to house British troops under the Quartering Act [pp. 178–179, ¶1–4].",
+    "word_meaning_q3_a": "'Prosperous' means economically successful and thriving after decades of economic growth [p. 178, \"PROBLEMS ARISE\", ¶2].",
+    "critical_viewing_a": "The engraving of British troops in a colonial home shows the resentment and tension caused by forcing residents to quarter soldiers [p. 178]; the 1763 map shows that settlers pushing west of the Proclamation Line broke the peaceful promises of the Covenant Chain with the Iroquois League [p. 179, ¶5–6].",
+    "inference": {
+      "focus_question": "Was King George III's decision to ban settlement west of the Appalachians in the Proclamation of 1763 an understandable security policy or an unreasonable restriction on colonial freedom? Explain with evidence.",
+      "menu_questions": [
+        {
+          "lens": "Lens A (Compare & Contrast)",
+          "question": "How did colonial expectations after the French and Indian War clash with King George III's priorities regarding western lands?"
+        },
+        {
+          "lens": "Lens B (Take a Stand / Significance)",
+          "question": "Which caused greater tension between Britain and the colonies: the Proclamation of 1763 or the Quartering Act of 1765? Defend your view."
+        },
+        {
+          "lens": "Lens C (Equity & Perspectives)",
+          "question": "How did westward settlement affect the Covenant Chain agreement between Native Americans and the colonies? Explain."
+        }
+      ],
+      "clue1_source": "PROBLEMS ARISE (p. 178)",
+      "clue2_source": "SOLDIERS IN THE COLONIES (pp. 178–179)",
+      "exemplar_clue1": "Britain was weighed down by debt from the French and Indian War and King George III wanted to keep peace by limiting contact between colonists and Native Americans [p. 178, ¶3–¶5].",
+      "exemplar_clue2": "Parliament passed the Quartering Act of 1765, requiring colonists to house British soldiers in barracks, inns, homes, or stables, which the New York assembly refused to enforce [p. 178, ¶1–¶4].",
+      "exemplar_reasoning": "From the king's perspective, halting western settlement helped keep the peace and avoid new costs, but colonists who had fought alongside British soldiers felt their freedom to govern and expand was being restricted.",
+      "exemplar_conclusion": "While King George III viewed the Proclamation of 1763 as a way to keep peace with Native Americans while weighed down by war debt, colonists reasonably inferred that Britain was restricting their hard-earned freedoms [pp. 178–179]. Combined with the Quartering Act, these laws led colonists to identify less with Britain and more as Americans.",
+      "scaffolded_clue1_hint": "Look back at PROBLEMS ARISE (p. 178) to find why King George III issued the Proclamation of 1763.",
+      "scaffolded_clue2_hint": "Look back at SOLDIERS IN THE COLONIES (pp. 178–179) to find why colonists resented the Quartering Act.",
+      "scaffolded_reasoning_starter": "These details demonstrate that",
+      "scaffolded_conclusion_starter": "Based on the text, I can infer that"
+    }
+  },
+  "1.2": {
+    "printed_main_idea": "British attempts to impose taxes and exert greater control over the colonies caused growing anger and resentment among colonists.",
+    "exemplar_central_idea": "To pay off heavy debt from the French and Indian War and fund British soldiers in North America, Prime Minister George Grenville and Parliament passed the Sugar Act and Currency Act of 1764, prompting colonists to protest 'no taxation without representation.'",
+    "scaffolded_central_idea_stem": "To pay off its debt from the French and Indian War, Prime Minister _________________________ and Parliament passed the _________________________ and Currency Act of 1764, which colonists opposed because they had no _________________________ in Parliament.",
+    "word_bank": [
+      "revenue",
+      "George Grenville",
+      "Sugar Act",
+      "Currency Act",
+      "tyranny",
+      "representation"
+    ],
+    "subheadings": [
+      {
+        "name": "WAR DEBT (p. 180)",
+        "gist": "Faced with huge war debt and the cost of keeping British troops in North America, Prime Minister George Grenville decided to tax the colonies directly for revenue.",
+        "cause": "Britain had a hefty debt from the French and Indian War and was still paying to keep British soldiers in North America.",
+        "effect": "Prime Minister **George Grenville** decided to seek **revenue** by taxing the colonies directly rather than letting colonial assemblies pass taxes.",
+        "say_something_q": "Why did Britain need revenue after the French and Indian War, and what did Prime Minister George Grenville decide to do?",
+        "cloze_stmt": "Because Britain needed _________________________ (income) to pay off its war debt and maintain British soldiers, Prime Minister _________________________ decided to tax the colonies directly.",
+        "citation": "[p. 180, \"WAR DEBT\", ¶1–3]"
+      },
+      {
+        "name": "ACTS OF PARLIAMENT (p. 181)",
+        "gist": "Parliament passed the Sugar Act and Currency Act in 1764 and tightened the Navigation Acts, leading colonists to protest 'no taxation without representation.'",
+        "cause": "In 1764, Parliament passed the **Sugar Act** (to stop molasses smuggling), the **Currency Act** (banning colonial paper money), and tightened the Navigation Acts.",
+        "effect": "Colonists suffered money shortages, accused Britain of **tyranny**, and rallied behind the slogan **'no taxation without representation.'**",
+        "say_something_q": "How did the Sugar Act and Currency Act of 1764 affect the colonies, and why did colonists call direct British taxes 'tyranny'?",
+        "cloze_stmt": "In 1764, the _________________________ taxed molasses to stop smuggling and the _________________________ banned colonial paper money, leading colonists to protest 'no taxation without _________________________.'",
+        "citation": "[p. 181, \"ACTS OF PARLIAMENT\", ¶1–5]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Prime Minister George Grenville & Parliament",
+      "side_a_point": "Reasoned that because the colonies benefited most from the French and Indian War and were protected by British troops, Parliament had the right to tax them directly [p. 180, ¶1–3].",
+      "side_b_label": "Colonial Merchants & Assemblies",
+      "side_b_point": "Voiced grievances against mercantilist restrictions and argued Parliament could not impose direct taxes because colonists had no elected representatives in Parliament [p. 181, ¶3–5]."
+    },
+    "reading_check_a": "Britain tried to raise revenue and control the colonies by passing the Sugar Act (lowering the molasses duty to stop smuggling and collect revenue), passing the Currency Act (requiring British currency only), and tightening the Navigation Acts [p. 181, \"ACTS OF PARLIAMENT\", ¶1–4].",
+    "skill_q2_a": "Both acts reinforced mercantilism—trade designed to bring wealth primarily to the mother country—by stopping colonial smuggling, banning colonial paper money, and forcing trade to benefit Britain [p. 181, ¶1–4].",
+    "word_meaning_q3_a": "The Sugar and Currency Acts created a shortage of British currency, made business harder for colonial merchants, and provoked widespread grievances [p. 181, ¶1–3].",
+    "critical_viewing_a": "The 1756 and 1759 colonial currency notes show how colonies relied on their own detailed paper money before the Currency Act of 1764 made colonial paper money useless [p. 181, ¶2–3, ¶6]."
+  },
+  "1.3": {
+    "printed_main_idea": "An attempt to impose a new type of tax sparked open protests and violent action, which forced the British government to repeal the tax.",
+    "exemplar_central_idea": "When Parliament passed the Stamp Act of 1765 taxing all printed materials purely to raise revenue, colonists protested through Patrick Henry's resolutions, riots against stamp officials, the Sons of Liberty, and merchant boycotts until Parliament repealed the law in 1766.",
+    "scaffolded_central_idea_stem": "When Parliament passed the _________________________ of 1765 taxing printed materials, colonists resisted through resolutions, protests by the _________________________, and a _________________________ of British goods until Parliament decided to _________________________ the law in 1766.",
+    "word_bank": [
+      "Stamp Act",
+      "Sons of Liberty",
+      "Patrick Henry",
+      "boycott",
+      "repeal",
+      "Andrew Oliver"
+    ],
+    "subheadings": [
+      {
+        "name": "A NEW KIND OF TAX (p. 182)",
+        "gist": "Parliament passed the Stamp Act in 1765 purely to raise revenue by requiring a government stamp paid in gold or silver coins on all printed materials.",
+        "cause": "Parliament passed the **Stamp Act of 1765** purely to raise revenue for soldiers stationed in the colonies, requiring a stamp paid in rare gold or silver coins on newspapers, playing cards, court documents, and land sales receipts.",
+        "effect": "British courts could seize property sold without stamps, and colonists like Philadelphia merchant John Reynell protested the law as a shocking example of taxation without representation.",
+        "say_something_q": "What printed materials did the Stamp Act of 1765 tax, and why did it provoke such a strong response?",
+        "cloze_stmt": "In 1765, Parliament passed the _________________________, requiring a special government stamp paid in rare gold or silver coins on printed materials like newspapers, playing cards, and court documents.",
+        "citation": "[p. 182, \"A NEW KIND OF TAX\", ¶1–3]"
+      },
+      {
+        "name": "PROTESTING BRITISH GOODS (p. 182)",
+        "gist": "Patrick Henry's resolutions, Boston riots, Sons of Liberty protests, and merchant boycotts forced Parliament to repeal the Stamp Act in 1766.",
+        "cause": "**Patrick Henry** persuaded Virginia's House of Burgesses to pass resolutions defending colonial self-taxation, angry crowds forced stamp officials like Andrew Oliver to resign, and the **Sons of Liberty** organized a **boycott** of British goods.",
+        "effect": "Merchants in New York City, Boston, and Philadelphia stopped importing British goods, forcing Parliament to **repeal** the Stamp Act in 1766.",
+        "say_something_q": "How did Patrick Henry, the Sons of Liberty, and colonial boycotts force Parliament to repeal the Stamp Act in 1766?",
+        "cloze_stmt": "Protests led by the _________________________ and a widespread _________________________ by merchants in New York City, Boston, and Philadelphia forced Parliament to _________________________ the Stamp Act in 1766.",
+        "citation": "[pp. 182–183, \"PROTESTING BRITISH GOODS\", ¶1–7]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Parliament & Stamp Officials",
+      "side_a_point": "Passed the Stamp Act of 1765 purely to raise revenue for soldiers stationed in the colonies and used British courts to take away unstamped property, before repealing the act in 1766 [pp. 182–183].",
+      "side_b_label": "Patrick Henry & Sons of Liberty",
+      "side_b_point": "Defended the colonies' sole right to tax themselves through assembly resolutions, forced stamp distributors to resign, and organized boycotts of British goods [pp. 182–183]."
+    },
+    "reading_check_a": "The Stamp Act raised revenue by requiring colonists to pay British officials in gold or silver coins for a special government stamp on printed materials like newspapers, playing cards, court documents, and land sales receipts [p. 182].",
+    "skill_q2_a": "It provoked a strong response because it was a direct tax designed purely to raise revenue, required payment in rare gold or silver coins, and was imposed by a Parliament where colonists had no representation [p. 182].",
+    "word_meaning_q3_a": "To 'repeal' means to cancel or nullify a law, as Parliament did with the Stamp Act in 1766 after colonial protests and boycotts [p. 183].",
+    "critical_viewing_a": "William Bradford's skull-and-crossbones 'tombstone edition' of the Pennsylvania Journal represented the 'death' of the newspaper under the Stamp Act, while Paul Revere's Sons of Liberty Bowl honored colonial protest [pp. 182–183]."
+  },
+  "1.4": {
+    "printed_main_idea": "Benjamin Franklin served as a colonial representative in England, where his experiences with the Stamp Act and British officials convinced him to support independence.",
+    "exemplar_central_idea": "Although Benjamin Franklin initially enjoyed living in England and accepted the Stamp Act, colonial protests and his discovery of Governor Thomas Hutchinson's secret letters convinced him to speak against British rule and become a strong voice for independence.",
+    "scaffolded_central_idea_stem": "Although Benjamin Franklin served as a colonial _________________________ in England, his experiences with the _________________________ and Governor Thomas Hutchinson's secret letters convinced him to support American _________________________.",
+    "word_bank": [
+      "representative",
+      "Stamp Act",
+      "Parliament",
+      "Thomas Hutchinson",
+      "Join, or Die",
+      "independence"
+    ],
+    "subheadings": [
+      {
+        "name": "A REPRESENTATIVE IN ENGLAND (p. 184)",
+        "gist": "Franklin spoke to Parliament against the Stamp Act and felt a growing American identity.",
+        "cause": "Franklin saw that mobs of Americans opposed the Stamp Act and that his early acceptance of it hurt his reputation.",
+        "effect": "He spoke eloquently to Parliament to condemn the Stamp Act, helping lead to its repeal, and began questioning British rule.",
+        "say_something_q": "How did the colonial reaction to the Stamp Act change Benjamin Franklin's view of Britain?",
+        "cloze_stmt": "While serving in England, Franklin spoke eloquently to _________________________ to condemn the _________________________, which helped lead to its repeal.",
+        "citation": "[p. 184, \"A REPRESENTATIVE IN ENGLAND\", ¶5–¶6]"
+      },
+      {
+        "name": "A SUPPORTER OF INDEPENDENCE (p. 185)",
+        "gist": "Uncovering Hutchinson's secret letters convinced Franklin to support colonial independence.",
+        "cause": "Franklin uncovered secret letters showing Governor Thomas Hutchinson was working to limit colonists' rights and sent them to America.",
+        "effect": "The British government condemned Franklin, who returned to America and became a strong voice for independence and democracy.",
+        "say_something_q": "Why did Benjamin Franklin decide that the colonies should break away from Britain?",
+        "cloze_stmt": "After uncovering secret letters from Massachusetts governor _________________________, Franklin returned to America and helped draft the _________________________.",
+        "citation": "[p. 185, \"A SUPPORTER OF INDEPENDENCE\", ¶2–¶4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Government & Massachusetts Governor Thomas Hutchinson",
+      "side_a_point": "Thomas Hutchinson acted on behalf of King George to secretly limit colonists' rights, and the British government condemned Franklin after he sent Hutchinson's letters to America [p. 185, ¶1–2].",
+      "side_b_label": "Benjamin Franklin (Colonial Representative)",
+      "side_b_point": "Spoke eloquently to Parliament against the Stamp Act, felt his growing 'Americanness,' and returned to America as a strong voice for colonial unity, independence, and democracy [pp. 184–185]."
+    },
+    "reading_check_a": "Franklin served in England as a colonial representative [p. 184, ¶1].",
+    "skill_q2_a": "Seeing colonial resistance to the Stamp Act, being condemned after releasing Hutchinson's secret letters, and watching British rule tighten convinced Franklin that the colonies should break away from Britain [p. 184–185].",
+    "word_meaning_q3_a": "Franklin meant that he identified less as a European subject of Britain and more as part of a distinct American people united in defending their rights [p. 184, ¶4–¶6].",
+    "critical_viewing_a": "The \"Join, or Die\" cartoon originally urged the colonies to unite in 1754 and later symbolized colonial unity against Britain, so a person displaying it likely values unity and independence [p. 185, ¶3–¶4]."
+  },
+  "2.1": {
+    "printed_main_idea": "Britain's attempt to raise revenue and control the colonies through the Townshend Acts led to protests and violence.",
+    "exemplar_central_idea": "When Parliament passed the Townshend Acts of 1767 placing duties on imports and expanding writs of assistance, colonists drew on John Locke's philosophy of natural rights and consent of the people while Samuel Adams, the Sons of Liberty, and the Daughters of Liberty organized boycotts.",
+    "scaffolded_central_idea_stem": "In response to the _________________________ of 1767, colonists cited John Locke's ideas of _________________________ and organized boycotts supported by the Sons of Liberty and the _________________________.",
+    "word_bank": [
+      "Townshend Acts",
+      "writs of assistance",
+      "homespun",
+      "John Locke",
+      "natural rights",
+      "Daughters of Liberty"
+    ],
+    "subheadings": [
+      {
+        "name": "THE TOWNSHEND ACTS (p. 186)",
+        "gist": "In 1767, Parliament passed the Townshend Acts placing duties on tea, glass, paper, lead, and paint to pay royal officials directly and expanded writs of assistance.",
+        "cause": "Parliament passed the **Townshend Acts (1767)** placing duties on imported tea, glass, paper, lead, and paint to pay colonial governors and judges directly, and required courts to provide **writs of assistance**.",
+        "effect": "Britain aimed to gain greater control over the colonies, while colonists protested that writs of assistance allowed random searches without cause.",
+        "say_something_q": "How were the Townshend Acts of 1767 intended to raise revenue and increase British control, and why did colonists object to writs of assistance?",
+        "cloze_stmt": "The _________________________ of 1767 placed duties on tea, glass, paper, lead, and paint, while _________________________ gave authorities search warrants to search houses and businesses for smuggled goods.",
+        "citation": "[p. 186, \"THE TOWNSHEND ACTS\", ¶1–4]"
+      },
+      {
+        "name": "THE COLONISTS REACT (p. 186)",
+        "gist": "Inspired by John Locke's natural rights and the Great Awakening, Samuel Adams, James Otis, and the Daughters of Liberty organized boycotts and wove homespun cloth.",
+        "cause": "Influenced by **John Locke's** ideas of **natural rights** and consent of the people, **Samuel Adams** and **James Otis** sent a protest letter, and the **Daughters of Liberty** boycotted British imports.",
+        "effect": "Boston and New York merchants boycotted British imports, colonial women wove **homespun** fabric, and independent thinking from the Great Awakening fueled colonial resistance.",
+        "say_something_q": "How did John Locke's philosophy and the Daughters of Liberty strengthen colonial protests against the Townshend Acts?",
+        "cloze_stmt": "The _________________________ supported boycotts by weaving _________________________ cloth, while protestors followed philosopher _________________________'s view that government exists to uphold natural rights.",
+        "citation": "[pp. 186–187, \"THE COLONISTS REACT\", ¶1–5]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Charles Townshend & British Government",
+      "side_a_point": "Used duties on imported tea, glass, paper, lead, and paint to pay colonial governors and judges directly and expanded writs of assistance to search for smuggled goods [p. 186].",
+      "side_b_label": "Samuel Adams, Daughters of Liberty & Colonists",
+      "side_b_point": "Accused Britain of tyranny, cited John Locke's ideas of natural rights and consent of the people, and boycotted British imports while weaving homespun cloth [pp. 186–187]."
+    },
+    "reading_check_a": "The Townshend Acts raised revenue through duties on tea, glass, paper, lead, and paint, used that money to pay colonial governors and judges directly for greater British control, and expanded writs of assistance [p. 186].",
+    "skill_q2_a": "John Locke wrote that a leader can rule only with the consent of the people and that government exists to uphold natural rights like life or liberty—and any government failing that task should be overthrown [pp. 186–187].",
+    "word_meaning_q3_a": "A 'writ of assistance' is a legal document or search warrant giving authorities the right to enter and search a home or business for smuggled goods [p. 186].",
+    "critical_viewing_a": "The Daughters of Liberty spun yarn and wove homespun cloth to replace British textiles, while the 1774 political cartoon showed angry protestors using tar and feathers against tax supporters [pp. 186–187]."
+  },
+  "2.2": {
+    "printed_main_idea": "Tensions between the British troops and the colonists in Boston reached a breaking point when some soldiers fired on an angry crowd of citizens.",
+    "exemplar_central_idea": "After British troops stationed in Boston clashed with civilians over jobs and taunts, soldiers fired into a crowd on March 5, 1770, killing Crispus Attucks and four others in the Boston Massacre—an event Paul Revere dramatized in print while John Adams defended the soldiers in court.",
+    "scaffolded_central_idea_stem": "On March 5, 1770, rising hostility in Boston led to the _________________________, where five townspeople including _________________________ were killed, after which lawyer _________________________ defended the soldiers in court.",
+    "word_bank": [
+      "Boston Massacre",
+      "Crispus Attucks",
+      "Captain Thomas Preston",
+      "John Adams",
+      "Paul Revere",
+      "redcoats"
+    ],
+    "subheadings": [
+      {
+        "name": "TENSIONS RISE (p. 188)",
+        "gist": "Stationed British soldiers angered Bostonians by camping on Boston Common and taking off-duty jobs, leading to a March 5, 1770 clash with an angry crowd.",
+        "cause": "British authorities brought extra troops to Boston who camped on Boston Common and took off-duty jobs; on March 5, 1770, a crowd threw snowballs, ice, and sticks at **Captain Thomas Preston** and his soldiers.",
+        "effect": "When someone hit a soldier with a club and knocked his gun from his hands, the tense standoff escalated to a breaking point.",
+        "say_something_q": "Why were tensions so high between Bostonians and British soldiers in 1770, and what triggered the confrontation on March 5?",
+        "cloze_stmt": "Bostonians resented British soldiers—taunted as _________________________—for camping on Boston Common and taking jobs, until a crowd threw snowballs and sticks at _________________________ and his soldiers on March 5, 1770.",
+        "citation": "[p. 188, \"TENSIONS RISE\", ¶1–4]"
+      },
+      {
+        "name": "TENSIONS EXPLODE (p. 188)",
+        "gist": "Soldiers fired into the crowd, killing Crispus Attucks and four others in the Boston Massacre; John Adams defended the soldiers in court while Paul Revere's engraving swayed public opinion.",
+        "cause": "Preston's soldiers fired into the crowd, killing five townspeople—first **Crispus Attucks**, an African American sailor and rope maker—and injuring six in the **Boston Massacre**.",
+        "effect": "Patriot lawyer **John Adams** defended the soldiers on grounds of self-defense so most were acquitted, while **Paul Revere's** engraving *The Bloody Massacre in King Street* swayed colonial anger against Britain.",
+        "say_something_q": "How did John Adams's defense of the soldiers at trial contrast with Paul Revere's engraving of the Boston Massacre?",
+        "cloze_stmt": "In the _________________________, five townspeople including _________________________ were killed; lawyer _________________________ defended the soldiers to uphold fair trials, while Paul Revere's print swayed public opinion against Britain.",
+        "citation": "[pp. 188–189, \"TENSIONS EXPLODE\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Soldiers & John Adams's Legal Defense",
+      "side_a_point": "Faced an unruly crowd throwing snowballs, ice, sticks, and a club; John Adams argued that everyone deserved a fair trial and that Captain Preston's men fired in self-defense [p. 188, ¶4; TENSIONS EXPLODE, ¶2–3].",
+      "side_b_label": "Boston Colonists & Paul Revere's Print",
+      "side_b_point": "Resented British soldiers occupying Boston Common and taking jobs; Paul Revere's engraving labeled the Customs House 'Butcher's Hall' and showed soldiers firing on an unarmed crowd [pp. 188–189]."
+    },
+    "reading_check_a": "British troops camped on Boston Common and took off-duty jobs, children taunted them, and on March 5, 1770, a guard hit an insulting boy with his gun, drawing a crowd that threw snowballs, ice, sticks, and a club before soldiers fired [p. 188].",
+    "skill_q2_a": "Boston felt like a powder keg ready to explode—filled with anger, tension, and hostility between townspeople and stationed British troops [p. 188].",
+    "word_meaning_q3_a": "A 'well-known Patriot' is a supporter of colonial self-rule, such as lawyer John Adams, who still believed even unpopular British soldiers deserved a fair trial [p. 188].",
+    "critical_viewing_a": "Paul Revere's 1770 engraving showed British soldiers firing into an unarmed crowd and omitted Crispus Attucks, whereas William L. Champney's 1855 drawing placed Attucks at the center and showed colonists actively fighting [pp. 188–189]."
+  },
+  "2.3": {
+    "printed_main_idea": "When Parliament imposed new laws to regulate tea, colonists responded by throwing a cargo of British tea into Boston Harbor.",
+    "exemplar_central_idea": "After Samuel Adams formed a committee of correspondence and Parliament passed the 1773 Tea Act letting the British East India Company sell tea directly while keeping the tea tax, the Sons of Liberty dumped British tea into Boston Harbor in the Boston Tea Party.",
+    "scaffolded_central_idea_stem": "After Samuel Adams organized a _________________________ and Parliament passed the 1773 _________________________, the Sons of Liberty protested by dumping tea into Boston Harbor in the _________________________.",
+    "word_bank": [
+      "Tea Act",
+      "Boston Tea Party",
+      "committee of correspondence",
+      "East India Company",
+      "Sons of Liberty",
+      "Samuel Adams"
+    ],
+    "subheadings": [
+      {
+        "name": "NEW LAW, OLD TAX (p. 191)",
+        "gist": "After Patriots burned a British ship in Rhode Island, Samuel Adams formed a committee of correspondence, and Parliament passed the 1773 Tea Act while keeping the tax on tea.",
+        "cause": "After Patriots in Rhode Island burned a British ship in 1772, **Samuel Adams** formed a **committee of correspondence**, and in 1773 Parliament passed the **Tea Act** allowing the British **East India Company** to sell tea directly.",
+        "effect": "Although tea became cheaper, colonial tea merchants faced going out of business and Parliament refused to repeal the Townshend tax on tea, fanning colonial resentment.",
+        "say_something_q": "Why did the Tea Act of 1773 anger colonists even though it lowered the price of tea?",
+        "cloze_stmt": "In Massachusetts, _________________________ formed a _________________________ to list British offenses, and in 1773 Parliament passed the _________________________, allowing the East India Company to sell tea directly while keeping the tax on tea.",
+        "citation": "[p. 191, \"NEW LAW, OLD TAX\", ¶1–5]"
+      },
+      {
+        "name": "TEA OVERBOARD! (p. 191)",
+        "gist": "Colonists refused to unload tea ships, and on December 16, 1773, disguised Sons of Liberty dumped tea into Boston Harbor in the Boston Tea Party, infuriating King George.",
+        "cause": "Workers in major cities refused to unload tea shipments, and on December 16, 1773, **Sons of Liberty** members disguised as Native Americans boarded three ships in Boston Harbor.",
+        "effect": "They dumped the tea into the icy water without harming other cargo in the **Boston Tea Party** (and a tea ship was later burned in Annapolis, Maryland), infuriating King George and setting the stage for harsh punishment.",
+        "say_something_q": "How did colonists protest the Tea Act in major port cities and during the Boston Tea Party on December 16, 1773?",
+        "cloze_stmt": "On December 16, 1773, members of the _________________________ disguised as Native Americans boarded three ships in Boston Harbor and dumped the tea into the water in the _________________________.",
+        "citation": "[p. 191, \"TEA OVERBOARD!\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Parliament & King George",
+      "side_a_point": "Passed the Tea Act of 1773 allowing the East India Company to sell tea directly while refusing to repeal the tea tax; King George was furious after the Boston Tea Party and Parliament prepared new laws to punish the colonists [p. 191].",
+      "side_b_label": "Committee of Correspondence & Sons of Liberty",
+      "side_b_point": "Resented taxation without representation and the threat to colonial tea merchants, refused to unload tea shipments, and dumped British tea into Boston Harbor without harming other cargo [p. 191]."
+    },
+    "reading_check_a": "Workers refused to unload tea shipments, New York and Philadelphia sent ships back to England, disguised Sons of Liberty dumped tea into Boston Harbor on December 16, 1773, and colonists in Annapolis, Maryland, burned a tea ship in 1774 [p. 191].",
+    "skill_q2_a": "The Tea Act showed that Parliament insisted on controlling colonial trade and taxing colonists without representation, even if it pushed colonial tea merchants toward going out of business [p. 191].",
+    "word_meaning_q3_a": "A 'committee of correspondence' was a group of colonists, started by Samuel Adams in Massachusetts, whose duty was to list British offenses and spread news about protests [p. 191].",
+    "critical_viewing_a": "Like the 2015 shoe protest in Paris's Place de la Republique, colonists sometimes used nonviolent public actions—such as refusing to unload ships or destroying only the tea cargo—to express opposition [pp. 190–191]."
+  },
+  "2.4": {
+    "printed_main_idea": "Artifacts at the Museum of the American Revolution in Philadelphia preserve early American weapons, musical instruments, and personal belongings that tell the earliest stories of independence.",
+    "exemplar_central_idea": "Located in Philadelphia near Carpenter's Hall, the Museum of the American Revolution preserves authentic artifacts—including a 1740 American War Drum, a 1775 'U. States' flintlock musket, and William Waller's engraved powder horn—to tell the earliest stories of American independence.",
+    "scaffolded_central_idea_stem": "In Philadelphia, the _________________________ preserves Revolutionary artifacts such as a 1740 _________________________, a 1775 flintlock _________________________, and William Waller's engraved _________________________.",
+    "word_bank": [
+      "Museum of the American Revolution",
+      "flintlock musket",
+      "American War Drum",
+      "powder horn",
+      "Carpenter's Hall",
+      "fifes"
+    ],
+    "subheadings": [
+      {
+        "name": "CURATING HISTORY: MUSEUM OF THE AMERICAN REVOLUTION (PART 1) (p. 192)",
+        "gist": "Located in Philadelphia across from Carpenter's Hall, the Museum of the American Revolution preserves George Washington's belongings, weapons, and a 1740 American War Drum used for musical battlefield commands.",
+        "cause": "Curators at the **Museum of the American Revolution** in Philadelphia gathered personal belongings of George Washington, early American weapons, documents, and Robert Crosman's 1740 **American War Drum**.",
+        "effect": "The 1740 drum and shrill **fifes** reveal how signal instruments gave musical commands in battle and camp while easing the drudgery of long marches.",
+        "say_something_q": "What role did fife and drum music play for soldiers during the American Revolution?",
+        "cloze_stmt": "Across from _________________________ in Philadelphia, the Museum of the American Revolution displays a 1740 drum made by Robert Crosman showing how drums and _________________________ gave musical commands to soldiers.",
+        "citation": "[p. 192, \"CURATING HISTORY (PART 1)\", ¶1]"
+      },
+      {
+        "name": "CURATING HISTORY: MUSEUM OF THE AMERICAN REVOLUTION (PART 2) (p. 193)",
+        "gist": "A rare 1775 flintlock musket stamped 'U. States' and Virginia rifleman William Waller's engraved powder horn show how early American soldiers equipped and expressed themselves.",
+        "cause": "Congress required early American muskets to be stamped **'U. States,'** and riflemen like Virginia's **William Waller** carried engraved **powder horns** made of cow, ox, or buffalo horn bearing slogans like 'Liberty or Death.'",
+        "effect": "These artifacts show how soldiers protected gunpowder, used flintlock sparks to fire muskets before imported French guns replaced them by 1777, and personalized their gear with Revolutionary slogans.",
+        "say_something_q": "What do the 1775 'U. States' flintlock musket and William Waller's engraved powder horn reveal about American soldiers' equipment and beliefs?",
+        "cloze_stmt": "A rare 1775 _________________________ stamped 'U. States' and Virginia rifleman William Waller's engraved _________________________ (bearing the slogan 'Liberty or Death') show how soldiers carried and fired gunpowder.",
+        "citation": "[p. 193, \"CURATING HISTORY (PART 2)\", ¶1]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Revolutionary Soldiers & Artisans (1740–1777)",
+      "side_a_point": "Used fife and drum signals on marches, stamped American-made 1775 flintlock muskets 'U. States,' and engraved powder horns with slogans such as 'Liberty or Death' [pp. 192–193].",
+      "side_b_label": "Museum Curators & Historians Today",
+      "side_b_point": "Preserve thousands of original belongings, weapons, artwork, and documents in Philadelphia across from Carpenter's Hall to tell the earliest stories of American independence [pp. 192–193]."
+    },
+    "reading_check_a": "The museum displays Robert Crosman's 1740 American War Drum (used with fifes for battlefield signals), a 1775 'U. States' flintlock musket, and Virginia rifleman William Waller's engraved powder horn [pp. 192–193].",
+    "skill_q2_a": "Fife and drum music provided musical commands to infantry soldiers on the battlefield and around camp and distracted them from the drudgery of long marches [p. 192].",
+    "word_meaning_q3_a": "A 'flintlock' mechanism creates a spark that lights the gunpowder stored in the barrel of a musket, while a 'powder horn' made of cow, ox, or buffalo horn carried and protected the rifleman's gunpowder [p. 193].",
+    "critical_viewing_a": "The 'U. States' musket stamp and slogans like 'Liberty or Death' carved into William Waller's powder horn show early American pride and personal commitment to independence [pp. 192–193]."
+  },
+  "3.1": {
+    "printed_main_idea": "Britain enacted a series of laws to punish Boston and force the colonies into obedience, but the colonies united to resist the laws.",
+    "exemplar_central_idea": "After Parliament passed the Coercive (Intolerable) Acts to punish Boston by closing its port and removing Massachusetts self-government, other colonies sent aid and 56 representatives from every colony except Georgia met at the First Continental Congress in 1774 to end trade with Britain and prepare for possible conflict.",
+    "scaffolded_central_idea_stem": "After Parliament passed the _________________________ to punish Boston, 56 representatives met in Philadelphia at the _________________________ in 1774, voted to end trade with Britain and Ireland, and urged colonists to learn the 'art of war.'",
+    "word_bank": [
+      "Intolerable Acts",
+      "Coercive Acts",
+      "First Continental Congress",
+      "Patrick Henry",
+      "Carpenters' Hall",
+      "Philadelphia"
+    ],
+    "subheadings": [
+      {
+        "name": "INTOLERABLE LAWS (p. 194)",
+        "gist": "Parliament passed the Coercive (Intolerable) Acts to punish Boston by closing its port, replacing Massachusetts's elected assembly, and strengthening the Quartering Act, which backfired by uniting the colonies.",
+        "cause": "To punish Bostonians after the Boston Tea Party, Parliament passed the **Coercive Acts** (called the **Intolerable Acts**), closing Boston's port, replacing the Massachusetts Assembly with a king-appointed council, and strengthening the Quartering Act.",
+        "effect": "Instead of isolating Boston, nearby towns sent supplies and took in workers, the Virginia House of Burgesses declared an attack on one colony was an attack on all British America, and colonies called a united meeting.",
+        "say_something_q": "What were the Intolerable Acts, and how did they backfire on the British government?",
+        "cloze_stmt": "Parliament's _________________________ Acts (called the _________________________ Acts in the colonies) closed the port of Boston and ended Massachusetts self-government, but instead of isolating Boston, other colonies united to support it.",
+        "citation": "[p. 194, \"INTOLERABLE LAWS\", ¶1–5]"
+      },
+      {
+        "name": "SEEDS OF WAR (p. 195)",
+        "gist": "In September 1774, 56 representatives from every colony except Georgia met at the First Continental Congress in Philadelphia, ended trade with Britain and Ireland, and urged colonists to learn 'the art of war.'",
+        "cause": "On September 5, 1774, 56 representatives—including **Patrick Henry**, Samuel and John Adams, and George Washington—met in Philadelphia at the **First Continental Congress** to seek the repeal of the Intolerable Acts.",
+        "effect": "Not yet ready to declare independence, delegates voted to end all trade with Britain and Ireland and passed a resolution urging qualified fighters to learn 'the art of war as soon as possible.'",
+        "say_something_q": "What actions did the 56 delegates at the First Continental Congress take in September 1774, and what did Patrick Henry expect?",
+        "cloze_stmt": "On September 5, 1774, 56 representatives met in Philadelphia at the _________________________, where they voted to end all trade with Britain and Ireland and urged colonists to learn 'the _________________________.'",
+        "citation": "[p. 195, \"SEEDS OF WAR\", ¶1–5]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "King George & British Parliament",
+      "side_a_point": "Believed the colonies were out of control and passed the Coercive (Intolerable) Acts to punish Boston, isolate the city, and force the colonies into obedience [p. 194, ¶1–4].",
+      "side_b_label": "First Continental Congress & Patrick Henry",
+      "side_b_point": "Condemned the Intolerable Acts as gross infractions of colonial rights, voted to end all trade with Britain and Ireland, and urged qualified men to learn 'the art of war' (with Patrick Henry declaring 'Give me liberty or give me death!') [pp. 194–195]."
+    },
+    "reading_check_a": "Nearby towns sent supplies to Boston and took in workers, the Virginia House of Burgesses called for unity, and 56 representatives met at the First Continental Congress to end trade with Britain and Ireland and prepare for a possible fight [pp. 194–195].",
+    "skill_q2_a": "Learning 'the art of war' meant beginning military training and preparing to fight British forces if conflict broke out [p. 195, ¶3].",
+    "word_meaning_q3_a": "The 'Intolerable Acts' (Britain's Coercive Acts) closed Boston's port, replaced Massachusetts's elected assembly with royal appointees, and strengthened the Quartering Act; they backfired by uniting the colonies instead of isolating Boston [p. 194].",
+    "critical_viewing_a": "Carpenters' Hall in Philadelphia hosted the Continental Congress and America's first lending library (founded by Benjamin Franklin in 1731), showing how colonial leaders gathered there to coordinate resistance [p. 195, ¶4–5]."
+  },
+  "3.2": {
+    "printed_main_idea": "The British wanted to take control of military supplies in the colonies, but Paul Revere and others warned colonists of the coming attack.",
+    "exemplar_central_idea": "When British General Thomas Gage planned to seize Massachusetts militia supplies in Concord and arrest Samuel Adams and John Hancock in Lexington, two signal lanterns in Boston's Old North Church alerted Paul Revere, William Dawes, and Dr. Samuel Prescott to warn the minutemen.",
+    "scaffolded_central_idea_stem": "When British General _________________________ moved to seize supplies in Concord, two lanterns in the _________________________ signaled _________________________, William Dawes, and Dr. Samuel Prescott to warn the militias and _________________________.",
+    "word_bank": [
+      "minutemen",
+      "General Thomas Gage",
+      "Paul Revere",
+      "William Dawes",
+      "Dr. Samuel Prescott",
+      "Old North Church"
+    ],
+    "subheadings": [
+      {
+        "name": "STORED ARMS (p. 196)",
+        "gist": "Colonial militias and specially trained minutemen stockpiled supplies in Concord, prompting General Thomas Gage to plan a raid on Concord and the arrest of Samuel Adams and John Hancock in Lexington.",
+        "cause": "After the First Continental Congress, colonial militias and handpicked **minutemen** trained and stored military supplies in **Concord**.",
+        "effect": "British Governor **General Thomas Gage** decided to seize the Concord supplies and arrest protest leaders **Samuel Adams** and **John Hancock**, who were staying in **Lexington**.",
+        "say_something_q": "Who were the minutemen, and what two goals did General Thomas Gage have in April 1775?",
+        "cloze_stmt": "Specially trained militia members called _________________________ prepared to fight in a 'minute,' while General _________________________ planned to seize supplies in Concord and arrest Samuel Adams and John Hancock in Lexington.",
+        "citation": "[p. 196, \"STORED ARMS\", ¶1–3]"
+      },
+      {
+        "name": "ONE IF BY LAND, TWO IF BY SEA (p. 196)",
+        "gist": "On April 18, 1775, two lanterns in the Old North Church signaled British troops were crossing the bay, launching Paul Revere, William Dawes, and Dr. Samuel Prescott to warn Lexington and Concord.",
+        "cause": "Learning British soldiers were crossing the bay on April 18, 1775, **Paul Revere** had two lanterns hung in Boston's **Old North Church** steeple and rode from Charlestown to Lexington, joined by **William Dawes** and **Dr. Samuel Prescott**.",
+        "effect": "Although a British patrol held and questioned Revere, Dawes and Prescott escaped, and Prescott completed the ride to alert the militia in Concord so the minutemen were ready.",
+        "say_something_q": "How did Paul Revere, William Dawes, and Dr. Samuel Prescott alert the Massachusetts militia about the approaching British soldiers?",
+        "cloze_stmt": "Two lanterns hung in the _________________________ signaled British troops were leaving by water; _________________________ rode to warn Lexington, and after a British patrol stopped him, _________________________ reached Concord to alert the militia.",
+        "citation": "[pp. 196–197, \"ONE IF BY LAND, TWO IF BY SEA\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "General Thomas Gage (British Governor)",
+      "side_a_point": "Ordered by the British government to take forceful action against militias, so he planned to cross the bay to seize military supplies in Concord and arrest Samuel Adams and John Hancock in Lexington [p. 196].",
+      "side_b_label": "Paul Revere, William Dawes & Dr. Samuel Prescott",
+      "side_b_point": "Used two lanterns in the Old North Church steeple and rode through the night on April 18, 1775, to warn Adams, Hancock, and the Massachusetts militias and minutemen before British troops arrived [pp. 196–197]."
+    },
+    "reading_check_a": "Paul Revere had a friend hang two lanterns in the Old North Church steeple to signal the British were leaving by water, rowed to Charlestown, and rode to warn villages alongside William Dawes and Dr. Samuel Prescott, who completed the ride to Concord [pp. 196–197].",
+    "skill_q2_a": "The photo and caption of Revere's iron-and-glass lantern and Boston's Old North Church show the real physical signal and eight-story tower used to warn the minutemen on April 18, 1775 [pp. 196–197].",
+    "word_meaning_q3_a": "'Minutemen' were companies of handpicked, specially trained colonial militia members known for their ability to be ready to fight with practically no warning—in a 'minute' [p. 196].",
+    "critical_viewing_a": "The photo of Boston's Old North Church (founded 1722) behind Paul Revere's statue and the caption on Revere's lantern show how the two-lantern signal made the midnight warning possible [pp. 196–197]."
+  },
+  "3.3": {
+    "printed_main_idea": "The American Revolution began when Massachusetts militia fought the British forces in the towns of Lexington and Concord.",
+    "exemplar_central_idea": "On April 19, 1775, the American Revolution began when British troops under Major John Pitcairn clashed with about 70 armed militiamen at Lexington and hundreds of militiamen later fired on retreating British soldiers from Concord to Boston, forcing colonists to choose sides as Patriots or Loyalists.",
+    "scaffolded_central_idea_stem": "On April 19, 1775, British officer Major _________________________ and British troops clashed with about 70 armed _________________________ at Lexington and fought again at Concord, prompting colonists to choose sides as _________________________ or Loyalists.",
+    "word_bank": [
+      "Major John Pitcairn",
+      "militiamen",
+      "Lexington",
+      "Concord",
+      "Patriot",
+      "Loyalist"
+    ],
+    "subheadings": [
+      {
+        "name": "THE REVOLUTION BEGINS (p. 198)",
+        "gist": "On April 19, Major John Pitcairn's British troops met about 70 armed militiamen at Lexington, gunfire erupted, and hundreds of militiamen later attacked retreating British troops from Concord back to Boston.",
+        "cause": "Soon after sunrise on April 19, British troops under **Major John Pitcairn** met about 70 armed **militiamen** at **Lexington**; Pitcairn wanted to disarm the Americans, not fight, but a shot rang out and 20 minutes of gunfire killed 8 Lexington men and wounded 10.",
+        "effect": "At **Concord**, Americans used hidden military supplies to inflict heavier casualties, and hundreds of **militiamen** fired from behind trees, walls, rocks, and buildings during the British retreat to Boston, leaving 73 British dead and 200 wounded or missing (versus 49 Americans killed and at least 39 wounded or missing).",
+        "say_something_q": "What happened when Major John Pitcairn and British forces encountered militiamen at Lexington and Concord on April 19?",
+        "cloze_stmt": "At Lexington, British officer Major _________________________ tried to stop his troops after a shot rang out against about 70 armed _________________________; later, hundreds of militiamen fired from cover during the British retreat from _________________________ to Boston.",
+        "citation": "[p. 198, \"THE REVOLUTION BEGINS\", ¶1–5]"
+      },
+      {
+        "name": "CHOOSING SIDES (p. 198)",
+        "gist": "Open violence forced colonists to choose between becoming Patriots supporting colonial self-rule or Loyalists supporting Britain, launching what Ralph Waldo Emerson called 'the shot heard round the world.'",
+        "cause": "As tensions turned into open violence at Lexington and Concord, colonists took sides as **Patriots** (who supported colonial self-rule) or **Loyalists** (a minority who supported Britain).",
+        "effect": "Over time Patriots became convinced independence was necessary, while Loyalists faced danger—some were beaten, had homes burned, or were ordered to leave Maryland—and poet **Ralph Waldo Emerson** later called the Lexington shot 'the shot heard round the world.'",
+        "say_something_q": "How did the views and experiences of Patriots and Loyalists differ after fighting broke out at Lexington and Concord?",
+        "cloze_stmt": "Colonists called _________________________ supported the colonies' right to rule themselves, while _________________________ supported Britain and increasingly faced danger as an uncomfortable minority.",
+        "citation": "[p. 198, \"CHOOSING SIDES\", ¶1–3]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Major John Pitcairn & British Forces",
+      "side_a_point": "Marched toward Concord and wanted to disarm the 70 Lexington militiamen rather than engage in battle; tried to stop the shooting at Lexington, attempted an orderly retreat from Concord to Boston, and sent advance parties to burn homes and kill residents while losing 73 dead and 200 wounded or missing [p. 198, ¶1–5].",
+      "side_b_label": "Massachusetts Militiamen & Patriots",
+      "side_b_point": "About 70 armed militiamen met the British at Lexington, used hidden military supplies at Concord, and hundreds of militiamen fired from behind trees, walls, rocks, and buildings during the retreat; Patriots supported colonial self-rule and increasingly favored independence [p. 198, ¶1–5; CHOOSING SIDES, ¶1]."
+    },
+    "reading_check_a": "At Lexington, 8 men were killed and 10 wounded (with 1 British soldier wounded); at Concord and on the retreat to Boston, militiamen inflicted heavy losses—totaling 73 British dead and 200 wounded or missing versus 49 Americans killed and at least 39 wounded or missing—marking the first battle of the American Revolution [p. 198].",
+    "skill_q2_a": "Turning tensions into open violence forced colonists to choose sides, convinced more Patriots that independence was necessary, and made it dangerous to be a Loyalist—some were beaten, had homes burned, or were ordered to leave Maryland [p. 198].",
+    "word_meaning_q3_a": "A 'Patriot' was an American colonist who supported the right of the colonies to govern themselves, while a 'Loyalist' was an American colonist who supported Britain during the American Revolution [p. 198].",
+    "critical_viewing_a": "The comparison infographic contrasts colonial and British army rations, nicknames (Yankee/Rebel/Whig vs. King's Man/Royalist/Tory), famous Patriots and Loyalists, and global allies [pp. 198–199]."
+  },
+  "3.4": {
+    "printed_main_idea": "North Bridge over the Concord River in Minute Man National Historical Park marks the site where some of the first shots of the American Revolution were fired on April 19, 1775.",
+    "exemplar_central_idea": "Located in Minute Man National Historical Park over Massachusetts's Concord River, the reconstructed North Bridge and the 1875 bronze Minute Man statue—cast from melted Civil War cannons—honor the colonial farmers who traded plows for muskets on April 19, 1775.",
+    "scaffolded_central_idea_stem": "Located in Minute Man National Historical Park over the _________________________ River, _________________________ marks where some of the first shots of the American Revolution were fired on April 19, 1775, honored by the 1875 bronze _________________________ statue.",
+    "word_bank": [
+      "North Bridge",
+      "Concord River",
+      "Minute Man National Historical Park",
+      "Minute Man statue",
+      "Civil War cannons"
+    ],
+    "subheadings": [
+      {
+        "name": "AMERICAN PLACES: NORTH BRIDGE (PART 1) (p. 200)",
+        "gist": "North Bridge over the Concord River in Minute Man National Historical Park commemorates the April 19, 1775 battle site, alongside an 1875 bronze Minute Man statue cast from Civil War cannons.",
+        "cause": "On April 19, 1775, some of the first shots of the American Revolution were fired at the original 'battle bridge' spanning the **Concord River** in Massachusetts.",
+        "effect": "Although the original bridge has been replaced, **North Bridge** and the 1875 bronze **Minute Man statue** (made from melted Civil War cannons) preserve the symbolism of colonial farmers who replaced plows with muskets to defend their land and liberty.",
+        "say_something_q": "Why is North Bridge considered American hallowed ground, and what does the 1875 Minute Man statue symbolize?",
+        "cloze_stmt": "Spanning the _________________________ River in Minute Man National Historical Park, _________________________ honors the April 19, 1775 battle, where an 1875 bronze statue symbolizes colonial _________________________ who replaced plows with muskets.",
+        "citation": "[pp. 200–201, \"AMERICAN PLACES: NORTH BRIDGE\", ¶1]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Soldiers at North Bridge",
+      "side_a_point": "Professional soldiers advancing across unfamiliar river geography on April 19, 1775, where some of the first shots of the American Revolution were fired [pp. 200–201].",
+      "side_b_label": "Colonial Farmers (Minute Man Statue)",
+      "side_b_point": "Symbolized by the 1875 bronze Minute Man statue cast from melted Civil War cannons—ordinary colonial farmers who replaced their plows with muskets to defend their land and liberty [pp. 200–201]."
+    },
+    "reading_check_a": "North Bridge over the Concord River in Minute Man National Historical Park is the site where some of the first shots of the American Revolution were fired on April 19, 1775 [p. 200].",
+    "skill_q2_a": "The river and bridge created a narrow crossing point that channeled troop movement, giving soldiers who knew the local terrain a geographic advantage [p. 200].",
+    "word_meaning_q3_a": "'Hallowed ground' means a solemn, deeply honored historical place remembered for the courage and sacrifice of the people who fought there [p. 200].",
+    "critical_viewing_a": "The 1875 bronze Minute Man statue—cast from melted Civil War cannons for the 100th anniversary—shows that colonial soldiers were everyday farmers defending their homes rather than professional soldiers like the British [p. 201]."
+  },
+  "4.1": {
+    "printed_main_idea": "Colonial leaders remained reluctant to fully declare independence, but battles between the British and colonial militias continued to break out.",
+    "exemplar_central_idea": "In May 1775, Ethan Allen and Benedict Arnold captured Fort Ticonderoga's heavy artillery while the Second Continental Congress formed the Continental Army under George Washington, and in June colonial militiamen fought British redcoats fiercely on Breed's Hill in the Battle of Bunker Hill.",
+    "scaffolded_central_idea_stem": "In May 1775, Ethan Allen and Benedict Arnold captured _________________________ from Fort Ticonderoga, the _________________________ appointed George Washington to lead the _________________________, and militiamen fought British troops at the Battle of Bunker Hill.",
+    "word_bank": [
+      "Second Continental Congress",
+      "Continental Army",
+      "George Washington",
+      "artillery",
+      "Fort Ticonderoga",
+      "Bunker Hill"
+    ],
+    "subheadings": [
+      {
+        "name": "VICTORY AT FORT TICONDEROGA (p. 203)",
+        "gist": "On May 10, 1775, Ethan Allen and Benedict Arnold's Green Mountain Boys captured Fort Ticonderoga and its 59 cannons while the Second Continental Congress named George Washington commander of the Continental Army.",
+        "cause": "On May 10, 1775, **Ethan Allen** and **Benedict Arnold** led the Green Mountain Boys to capture **Fort Ticonderoga** in New York without firing a shot, while the **Second Continental Congress** met in Philadelphia.",
+        "effect": "Patriots claimed 59 cannons and 19 other pieces of heavy **artillery**, and Congress appointed **George Washington** commander in chief of the **Continental Army**—even though many delegates still opposed declaring independence.",
+        "say_something_q": "What advantage did capturing Fort Ticonderoga give the colonies, and why did the Second Continental Congress form the Continental Army?",
+        "cloze_stmt": "On May 10, 1775, _________________________ and Benedict Arnold captured 59 cannons and heavy _________________________ at Fort Ticonderoga, while the Second Continental Congress named _________________________ commander of the Continental Army.",
+        "citation": "[p. 203, \"VICTORY AT FORT TICONDEROGA\", ¶1–4]"
+      },
+      {
+        "name": "BATTLE OF BUNKER HILL (p. 203)",
+        "gist": "On June 16–17, outnumbered militiamen led by Colonel William Prescott repelled two uphill British charges on Breed's Hill before being overrun on the third try at enormous British cost.",
+        "cause": "On June 16, colonial militiamen occupied **Bunker Hill** and **Breed's Hill** overlooking Boston; short on ammunition, **Colonel William Prescott** told his men, 'Don't fire until you can see the whites of their eyes.'",
+        "effect": "British redcoats stormed Breed's Hill three times—failing twice with a huge loss of lives before overrunning the Patriots on the third try, winning the Battle of Bunker Hill at an enormous cost.",
+        "say_something_q": "What happened during the three British attacks at the Battle of Bunker Hill, and why was Britain's victory so costly?",
+        "cloze_stmt": "At the Battle of _________________________ (fought mostly on Breed's Hill), Colonel _________________________ led outnumbered militiamen who stopped two uphill British charges before being overrun on the third try.",
+        "citation": "[p. 203, \"BATTLE OF BUNKER HILL\", ¶1–3]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Forces (Fort Ticonderoga & Bunker Hill)",
+      "side_a_point": "Were surprised asleep at Fort Ticonderoga, losing 59 cannons and 19 pieces of heavy artillery, and had to charge uphill three times at Breed's Hill, winning only at an enormous cost of lives [p. 203].",
+      "side_b_label": "Second Continental Congress & Colonial Militias",
+      "side_b_point": "Created the Continental Army under George Washington while many delegates still opposed independence; captured Ticonderoga's artillery and held Breed's Hill through two uphill assaults despite being short on ammunition [p. 203]."
+    },
+    "reading_check_a": "At Fort Ticonderoga, Ethan Allen and Benedict Arnold surprised British soldiers and seized 59 cannons and 19 pieces of heavy artillery without firing a shot; at Bunker Hill (Breed's Hill), militiamen repelled two uphill redcoat charges before being overrun on the third at enormous British cost [p. 203].",
+    "skill_q2_a": "Battles had already broken out, so the Second Continental Congress recognized the need to prepare for war and wanted the colonial army under its control under commander in chief George Washington [p. 203, ¶3–4].",
+    "word_meaning_q3_a": "'Artillery' refers to large guns, such as cannons, that can fire over a long distance; capturing Fort Ticonderoga's artillery was an epic gain for the colonies [p. 203, ¶2].",
+    "critical_viewing_a": "Originally built by the French in 1755, Fort Ticonderoga guarded a strategic strip of land connecting New France and the American colonies, making its location and heavy cannons vital in the Revolution [pp. 202–203]."
+  },
+  "4.2": {
+    "printed_main_idea": "Geologic forces shape the landscape, impacting the outcome of many battles.",
+    "exemplar_central_idea": "Tectonic forces, weathering, and glaciers shaped distinctive battlefield terrain—including the smooth-sloped glacial hills called drumlins at Bunker Hill and Breed's Hill—where Americans built 6-foot earthworks to hold the high ground until running out of ammunition.",
+    "scaffolded_central_idea_stem": "Glacial hills called _________________________ gave Americans an advantage on the high ground at Bunker Hill and Breed's Hill, where they built 6-foot _________________________ out of silty soil while rocky, grassy _________________________ slowed the British.",
+    "word_bank": [
+      "geology",
+      "terrain",
+      "drumlin",
+      "earthwork",
+      "Bunker Hill",
+      "high ground"
+    ],
+    "subheadings": [
+      {
+        "name": "TAKE THE HIGH GROUND (p. 204)",
+        "gist": "Geologic forces like tectonic plates, erosion, and glaciers shape battlefield terrain, and elevated landforms give commanders a decisive military advantage.",
+        "cause": "Over millions of years, tectonic plates, volcanic activity, weathering, and glaciers created elevated landforms and distinctive **terrain** at battle sites like Brooklyn Heights, **Bunker Hill**, and Kings Mountain.",
+        "effect": "Military commanders sought to 'take the high ground' because firing down from fortified elevation gives defenders a major advantage over enemies running uphill with heavy rifles.",
+        "say_something_q": "How do geologic processes create battlefield terrain, and why do military commanders try to 'take the high ground'?",
+        "cloze_stmt": "An area's _________________________ and physical _________________________ shape battlefields, giving defenders on elevated 'high ground' a strategic advantage over troops charging uphill.",
+        "citation": "[p. 204, \"TAKE THE HIGH GROUND\", ¶1–5]"
+      },
+      {
+        "name": "BUNKER HILL (p. 204)",
+        "gist": "Over 20,000 years ago glaciers formed drumlins at Bunker Hill and Breed's Hill, where Americans built 6-foot earthworks while tall grasses, rocks, fences, and stone walls slowed advancing British troops.",
+        "cause": "Over 20,000 years ago, a melting glacier left smooth-sloped hills of glacial sediments called **drumlins** at Bunker Hill and Breed's Hill, which Americans fortified in 1775 with 6-foot **earthworks**.",
+        "effect": "Americans held an ideal defensive position until they ran out of ammunition, while tall grasses hiding rocks and holes along with fences and stone walls turned open land into obstacle courses for the British.",
+        "say_something_q": "How did glacial drumlins, 6-foot earthworks, and tricky terrain affect the 1775 Battle of Bunker Hill?",
+        "cloze_stmt": "Bunker Hill and Breed's Hill are smooth-sloped glacial hills called _________________________, which Americans fortified with 6-foot _________________________ made of silty glacial soils until they ran out of ammunition.",
+        "citation": "[p. 204, \"BUNKER HILL\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "British Attackers Advancing Uphill",
+      "side_a_point": "Had to run uphill with heavy rifles into gunfire across tricky terrain where tall grasses hid rocks and holes and fences and stone walls slowed their advance [p. 204].",
+      "side_b_label": "American Defenders on the Drumlins",
+      "side_b_point": "Took the high ground on Bunker Hill and Breed's Hill, built 6-foot earthworks from silty glacial soils, and held their defensive position until running out of ammunition [p. 204]."
+    },
+    "reading_check_a": "Glaciers created drumlins (Bunker Hill and Breed's Hill) where Americans built 6-foot earthworks to fire downhill, while tall grasses, rocks, holes, fences, and stone walls slowed British troops [p. 204].",
+    "skill_q2_a": "A commander defending a city would place troops on elevated high ground—such as a hill, cliff, or drumlin—fortified with earthworks so soldiers can fire downhill at advancing enemies [pp. 204–205].",
+    "word_meaning_q3_a": "A 'drumlin' is a smooth-sloped hill made of glacial sediments, and an 'earthwork' is a human-made land modification built from soil for defensive cover [p. 204].",
+    "critical_viewing_a": "The 1775 Bunker Hill terrain map illustrates how glacial drumlins, earthworks, fences, and stone walls created natural defensive advantages and obstacle courses [pp. 204–205]."
+  },
+  "4.3": {
+    "printed_main_idea": "Washington's capture of Boston and Thomas Paine's pamphlet Common Sense convinced many colonists that it was time to declare independence from Great Britain.",
+    "exemplar_central_idea": "After King George rejected the Continental Congress's peace petition and hired Hessian soldiers, George Washington drove British forces from Boston and Thomas Paine's pamphlet Common Sense persuaded many Americans that it was time to declare independence.",
+    "scaffolded_central_idea_stem": "After King George rejected peace and hired _________________________ soldiers, Washington forced the British out of _________________________ and Thomas Paine's _________________________ argued for independence.",
+    "word_bank": [
+      "Hessian",
+      "Continental Congress",
+      "Fort Ticonderoga",
+      "Boston",
+      "Common Sense",
+      "Thomas Paine"
+    ],
+    "subheadings": [
+      {
+        "name": "PEACE REJECTED (p. 206)",
+        "gist": "King George rejected peace, cut off trade, and hired German Hessian soldiers.",
+        "cause": "Congress sent a peace petition while also invading Canada; Britain sought to crush the rebellion.",
+        "effect": "King George declared the colonies in open rebellion, Parliament cut off trade, and Britain hired over 20,000 Hessian soldiers.",
+        "say_something_q": "How did King George and Parliament respond to the Continental Congress in late 1775 and early 1776?",
+        "cloze_stmt": "King George proclaimed the colonies in rebellion and signed a treaty to hire more than 20,000 German soldiers known as _________________________.",
+        "citation": "[p. 206, \"PEACE REJECTED\", ¶1–¶3]"
+      },
+      {
+        "name": "TIME TO PART (pp. 206–207)",
+        "gist": "Washington forced the British from Boston, and Common Sense built support for independence.",
+        "cause": "Washington placed heavy guns from Fort Ticonderoga on high ground overlooking Boston, and Thomas Paine published Common Sense.",
+        "effect": "British forces withdrew from Boston to Canada, and Paine's practical arguments convinced many Americans that it was time to part from Britain.",
+        "say_something_q": "How did events in Boston and Thomas Paine's pamphlet Common Sense move Americans toward independence?",
+        "cloze_stmt": "In January 1776, Thomas Paine published _________________________, urging colonists that \"'Tis time to part\" and arguing that _________________________ and Spain would only aid an independent nation.",
+        "citation": "[pp. 206–207, \"TIME TO PART\", ¶1–¶7]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "King George & British Parliament",
+      "side_a_point": "Rejected Congress's peace petition, declared the colonies in open rebellion, cut off all trade, and sent 32,000 troops including German Hessians to crush the revolt [p. 206, ¶1–¶3; p. 207, ¶3].",
+      "side_b_label": "George Washington, Thomas Paine & Patriots",
+      "side_b_point": "Placed heavy guns from Fort Ticonderoga on high ground to force the British from Boston, and argued in Common Sense that independence was practical so France and Spain could aid and trade with the colonies [pp. 206–207]."
+    },
+    "reading_check_a": "King George rejected Congress's peace petition and hired Hessians, Washington forced the British out of Boston using Fort Ticonderoga's heavy guns, and Thomas Paine published Common Sense [pp. 206–207].",
+    "skill_q2_a": "Britain responded to colonial resistance by cutting off trade and sending warships and 32,000 troops, which convinced more colonists to support Thomas Paine's call for independence [pp. 206–207].",
+    "word_meaning_q3_a": "Paine argued that France and Spain would only aid the colonies—and European nations would continue buying American exports—if the colonies broke away from Britain [p. 207, ¶7].",
+    "critical_viewing_a": "Colonial printers worked one page at a time on hand presses, yet thousands of copies of Common Sense were printed, sold, and read aloud throughout the colonies [p. 206, ¶5]."
+  },
+  "4.4": {
+    "printed_main_idea": "In 1776, the Continental Congress formally declared the independence of the United States of America from Great Britain.",
+    "exemplar_central_idea": "After Richard Henry Lee proposed independence in June 1776, Thomas Jefferson drafted the Declaration of Independence—drawing on John Locke's ideas of unalienable rights and listing the British king's offenses—which Congress adopted on July 4, 1776, though it left out the rights of enslaved people and women.",
+    "scaffolded_central_idea_stem": "After Richard Henry Lee proposed independence, _________________________ drafted the _________________________, which drew on John Locke's ideas of _________________________ rights and listed the British king's offenses.",
+    "word_bank": [
+      "Thomas Jefferson",
+      "Declaration of Independence",
+      "unalienable right",
+      "Richard Henry Lee",
+      "John Locke",
+      "John Adams"
+    ],
+    "subheadings": [
+      {
+        "name": "MOVING TOWARD INDEPENDENCE (p. 208)",
+        "gist": "In June 1776, Richard Henry Lee proposed independence, and Congress appointed Thomas Jefferson, John Adams, and Benjamin Franklin to draft the Declaration of Independence, adopted two days after the July 2 vote.",
+        "cause": "On June 7, 1776, **Richard Henry Lee** of Virginia introduced a resolution declaring the colonies 'free and independent States,' and Congress appointed a committee with **Thomas Jefferson** as principal author alongside John Adams and Benjamin Franklin.",
+        "effect": "On July 2, 1776, Congress voted to approve independence from Britain, and two days later (July 4) adopted Jefferson's **Declaration of Independence**.",
+        "say_something_q": "What did Richard Henry Lee propose on June 7, 1776, and how did Jefferson, Adams, and Franklin work together on the Declaration?",
+        "cloze_stmt": "After _________________________ introduced a resolution for independence, Congress chose _________________________ as principal author alongside John Adams and Benjamin Franklin, and approved independence on _________________________.",
+        "citation": "[p. 208, \"MOVING TOWARD INDEPENDENCE\", ¶1–5]"
+      },
+      {
+        "name": "SELF-EVIDENT TRUTHS (p. 208)",
+        "gist": "Drawing on John Locke, the Declaration proclaimed unalienable rights to life, liberty, and the pursuit of happiness and listed the king's offenses, though it left out enslaved people and women.",
+        "cause": "Tracing his ideas to **John Locke**, Jefferson declared that all men are created equal with **unalienable rights** (Life, Liberty, and the Pursuit of Happiness) and listed the British king's offenses against the colonies.",
+        "effect": "Congress declared the 13 colonies the United States of America, though the anti-slavery section was removed after debate and the document stayed silent on women's rights despite **John Adams's wife, Abigail**, pleading to 'remember the ladies.'",
+        "say_something_q": "What are the two principal parts of the Declaration of Independence, and which two groups' rights were left out?",
+        "cloze_stmt": "Drawing on _________________________, the Declaration proclaimed _________________________ rights to life, liberty, and the pursuit of happiness, while leaving out slavery and women's rights despite the letter from John Adams's wife, _________________________.",
+        "citation": "[pp. 208–209, \"SELF-EVIDENT TRUTHS\", ¶1–4]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Offenses of the British King (Part 2 of Declaration)",
+      "side_a_point": "Refused to approve laws passed by colonial assemblies, placed a standing army in the colonies, and imposed taxes without colonial consent [p. 209, ¶2–3].",
+      "side_b_label": "Continental Congress & Declaration Ideals (Part 1)",
+      "side_b_point": "Asserted John Locke's philosophy of unalienable rights to life, liberty, and the pursuit of happiness to declare the 13 colonies the United States of America—though omitting slavery and women's rights [pp. 208–209]."
+    },
+    "reading_check_a": "The first part states the philosophy of equality and unalienable rights (life, liberty, and the pursuit of happiness); the second part lists the British king's offenses against the colonies before declaring independence [pp. 208–209].",
+    "skill_q2_a": "An 'unalienable right' is a right that cannot be taken away; including it pointed to a new philosophy of governing based on equality and inherent human rights rather than royal authority [pp. 208–209].",
+    "word_meaning_q3_a": "Jefferson's complaints against the British king listed offenses including refusing to approve laws passed by the colonial assemblies, placing a standing army in the colonies, and imposing taxes without colonial consent [p. 209].",
+    "critical_viewing_a": "Today, visitors to the National Archives Building Rotunda in Washington, D.C., can view the original Declaration of Independence encased in bulletproof glass [p. 209, ¶4]."
+  },
+  "4.5": {
+    "printed_main_idea": "Primary source excerpts from the 1776 Declaration of Independence and John Locke's 1689 Two Treatises on Government show how Enlightenment theories of liberty and consent shaped the colonies' case against British rule.",
+    "exemplar_central_idea": "Comparing excerpts from the Declaration of Independence (Documents One and Two) with John Locke's 1689 Two Treatises on Government (Document Three) shows that Thomas Jefferson drew heavily on Locke's ideas of liberty and consent to unify the colonies and list 27 grievances against the king.",
+    "scaffolded_central_idea_stem": "In the _________________________ (Documents One and Two), Thomas Jefferson drew heavily on _________________________'s 1689 essay on liberty and consent (Document Three) and listed 27 _________________________ against the king.",
+    "word_bank": [
+      "Declaration of Independence",
+      "John Locke",
+      "Two Treatises on Government",
+      "grievances",
+      "Quartering Act",
+      "Intolerable Acts"
+    ],
+    "subheadings": [
+      {
+        "name": "DOCUMENT ONE (p. 211)",
+        "gist": "Document One from the 1776 Declaration of Independence states the writers' beliefs to unify the colonies as one new nation in opposition to Great Britain.",
+        "cause": "Colonial leaders needed a clear public statement of their shared beliefs as they broke with Great Britain in 1776.",
+        "effect": "Document One of the **Declaration of Independence** aimed to unify the colonies as one new nation in opposition to Great Britain.",
+        "say_something_q": "What was the goal of the opening statement of the Declaration of Independence in Document One?",
+        "cloze_stmt": "Document One of the 1776 _________________________ begins with a clear statement of the writers' beliefs to unify the colonies as one new nation against Great Britain.",
+        "citation": "[p. 211, \"DOCUMENT ONE\", ¶1]"
+      },
+      {
+        "name": "DOCUMENT TWO (p. 211)",
+        "gist": "Document Two lists 27 grievances against the king referring to the Quartering Act and Intolerable Acts, building on John Locke's 1689 theories of liberty and consent in Document Three.",
+        "cause": "Drawing on **John Locke's** 1689 **Two Treatises on Government** (Document Three) about liberty and the consent of people to be governed, Jefferson documented the king's offenses.",
+        "effect": "Document Two included 27 **grievances** against the king referring to the **Quartering Act**, the **Intolerable Acts**, and other British attempts to impose their will on the colonies.",
+        "say_something_q": "How do John Locke's theories in Document Three connect to the 27 grievances listed in Document Two?",
+        "cloze_stmt": "Document Two lists 27 _________________________ referring to the Quartering Act and _________________________, while Document Three presents _________________________'s 1689 theories on liberty and consent.",
+        "citation": "[p. 211, \"DOCUMENT TWO\" & \"DOCUMENT THREE\", ¶1–2]"
+      }
+    ],
+    "perspectives": {
+      "side_a_label": "Offenses Listed Against the King (Document Two)",
+      "side_a_point": "Included 27 grievances referring to the Quartering Act, the Intolerable Acts, and other British attempts to impose their will on the colonies [p. 211, DOCUMENT TWO].",
+      "side_b_label": "John Locke & Declaration Writers (Documents One & Three)",
+      "side_b_point": "Drew heavily on John Locke's 1689 Two Treatises on Government—explaining liberty and the consent of people to be governed—to unify the colonies as one new nation in opposition to Great Britain [p. 211, DOCUMENTS ONE & THREE]."
+    },
+    "reading_check_a": "Document One states the Declaration's unifying beliefs, Document Two lists 27 grievances against the king (including the Quartering Act and Intolerable Acts), and Document Three presents John Locke's 1689 ideas on liberty and consent [p. 211].",
+    "skill_q2_a": "Thomas Jefferson drew heavily on John Locke's 1689 theories of liberty and the consent of people to be governed when framing the Declaration's beliefs and 27 grievances [p. 211].",
+    "word_meaning_q3_a": "A 'treatise' is a formal essay outlining theories—such as John Locke's 1689 Two Treatises on Government—while 'grievances' are formal complaints listing the king's offenses [p. 211].",
+    "critical_viewing_a": "The scene of delegates gathered for the presentation of the first draft of the Declaration of Independence shows colonial leaders uniting to review the formal statement of independence [p. 210]."
+  }
+}

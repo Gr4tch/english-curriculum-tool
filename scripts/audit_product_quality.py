@@ -20,7 +20,7 @@ from src.preview_renderer import format_booklet_for_web
 from src.strategy_thumbnails import ALL_STRATEGY_TILES
 
 
-def audit_catalog_vocab_completeness(catalog_path: str = "output/catalog.json") -> int:
+def audit_catalog_vocab_completeness(catalog_path: str = "output/catalog.json", min_def_len: int = 5) -> int:
     """Verifies that 100% of vocabulary entries have non-empty definitions."""
     p = Path(catalog_path)
     if not p.exists():
@@ -40,15 +40,15 @@ def audit_catalog_vocab_completeness(catalog_path: str = "output/catalog.json") 
             defn = (v.get("definition") or "").strip()
             if not word:
                 errors.append(f"Ch {ch_num} Sec {sec_code}: Vocabulary item has empty word!")
-            elif not defn or len(defn) < 5:
-                errors.append(f"Ch {ch_num} Sec {sec_code}: Word '{word}' has missing or empty definition ('{defn}')")
+            elif not defn or len(defn) < min_def_len:
+                errors.append(f"Ch {ch_num} Sec {sec_code}: Word '{word}' has missing or short definition ('{defn}')")
 
     if errors:
         print(f"[FAIL] Catalog Vocab Audit: Found {len(errors)} missing definitions out of {total_vocab} entries:")
         for err in errors[:10]:
             print(f"  - {err}")
         return len(errors)
-    
+
     print(f"[PASS] Catalog Vocab Audit: All {total_vocab} vocabulary entries have valid, complete definitions.")
     return 0
 
@@ -69,8 +69,8 @@ def audit_vocab_index_completeness(vocab_idx_path: str = "output/vocab_index.jso
             total_entries += 1
             word = v.get("word", "")
             defn = (v.get("definition") or "").strip()
-            if not defn or len(defn) < 5:
-                errors.append(f"Chapter {ch_key}: Word '{word}' has empty definition")
+            if not defn or len(defn) < 10:
+                errors.append(f"Chapter {ch_key}: Word '{word}' has short/empty definition ('{defn}')")
 
     if errors:
         print(f"[FAIL] Vocab Index Audit: Found {len(errors)} missing definitions out of {total_entries} entries:")
@@ -273,7 +273,6 @@ def audit_all_strategies_formatting() -> int:
         "read_01_cause_effect",
         "ro_02_multi_section_cause_effect",
         "read_04_sequence_timeline",
-        "read_05_compare_perspectives",
         "crit_03_problem_solution",
     }
     full_width_open_strategies = {
@@ -337,6 +336,10 @@ def audit_all_strategies_formatting() -> int:
                                 errors.append(f"{ctx}: Table strategy missing full-width .ws-solid-line in cells")
                             if 'class="ws-inline-blank"' in body:
                                 errors.append(f"{ctx}: Table strategy still using short .ws-inline-blank instead of full-width lines")
+                        if code == "read_05_compare_perspectives":
+                            for req_cls in ("ws-dual-grid", "ws-dual-side-a", "ws-dual-side-b", "ws-dotted-line"):
+                                if req_cls not in body:
+                                    errors.append(f"{ctx}: Dual Perspectives handout missing required card class '{req_cls}'")
                         if code in full_width_open_strategies:
                             if 'class="ws-inline-blank"' in body or 'class="ws-inline-dotted"' in body:
                                 errors.append(f"{ctx}: Open-ended strategy still using short inline span instead of full-width/flex line")
@@ -356,17 +359,47 @@ def audit_all_strategies_formatting() -> int:
     return 0
 
 
+def audit_zero_emojis() -> int:
+    """Ensure zero emoji codepoints appear in app.py, src/, or scripts/."""
+    emoji_re = re.compile(
+        "["
+        "\U0001F300-\U0001F9FF"
+        "\U0001FA00-\U0001FAFF"
+        "\u2600-\u26FF"
+        "\u2700-\u27BF"
+        "]+"
+    )
+    errors = []
+    py_files = [Path("app.py")] + sorted(Path("src").rglob("*.py")) + sorted(Path("scripts").rglob("*.py"))
+    for p in py_files:
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        for idx, line in enumerate(text.splitlines(), 1):
+            if emoji_re.search(line):
+                errors.append(f"{p.as_posix()}:{idx} contains emoji character")
+    if errors:
+        print(f"[FAIL] Zero-Emoji Audit: Found {len(errors)} emoji occurrences:")
+        for err in errors[:10]:
+            print(f"  - {err}")
+        return len(errors)
+    print(f"[PASS] Zero-Emoji Audit: Checked {len(py_files)} Python files (0 emojis).")
+    return 0
+
+
 def main():
     print("=" * 60)
     print("Curriculum Product Quality & Content Audit")
     print("=" * 60)
 
     total_failures = 0
-    total_failures += audit_catalog_vocab_completeness()
+    total_failures += audit_catalog_vocab_completeness("output/catalog.json", min_def_len=5)
+    total_failures += audit_catalog_vocab_completeness("output/spanish/catalog.json", min_def_len=10)
     total_failures += audit_vocab_index_completeness()
     total_failures += audit_vocabulary_practice_generation()
     total_failures += audit_twr_because_but_so_strategy()
     total_failures += audit_all_strategies_formatting()
+    total_failures += audit_zero_emojis()
 
     print("=" * 60)
     if total_failures == 0:

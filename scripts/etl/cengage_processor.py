@@ -3,11 +3,11 @@ import json
 import re
 import shutil
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Dict, List, Any, Tuple
 
 import pymupdf
 
-SCRATCH_DIR = Path(r"C:\Users\Jared\.gemini\antigravity\brain\92772fbc-5c9c-4123-a8d8-418629612250\scratch")
+SCRATCH_DIR = Path("scratch")
 LOCAL_CACHE_DIR = Path("input/cengage_cache")
 
 SECTIONS_DIR = Path("output/sections")

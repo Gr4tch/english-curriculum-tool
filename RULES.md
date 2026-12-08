@@ -9,10 +9,15 @@ This document consolidates the core pedagogical rules, quality assurance standar
 > [!IMPORTANT]
 > **Strict Passage Grounding Mandate**: 8th-grade dual-language students must be able to complete 100% of the packet (Day 1 Cornell/Graphic Organizer notes, synthesis questions, Day 2 vocabulary reinforcement, and Day 2 TWR sentence activities) using **only** the assigned section pages from the textbook. Do **not** assume, test, or display outside historical knowledge.
 
-### 1.1 Zero External Knowledge Dependency
-- **Forbidden**: Introducing historical names, acts, ships, dates, or events not present in the section text:
-  - *Example Violation*: Introducing *George Grenville* or *la Ley del Azúcar (Sugar Act)* into Section 1.1 (pages 178–179). In the National Geographic curriculum, Section 1.1 covers only Pontiac's Rebellion, the Proclamation of 1763, and the Quartering Act; Grenville and the Sugar Act are introduced in Section 1.2 (pages 180–181).
-  - *Example Violation*: Asking about the ship *Liberty* in Section 2.1 when the text does not mention John Hancock or *Liberty*; naming the ship *Gaspee* in Section 2.3 when the text only says "un barco británico"; naming *Henry Knox* or *Dorchester Heights* in Section 4.3 when the text only mentions cannons from Ticonderoga placed on high ground.
+### 1.1 Zero External Knowledge Dependency & Exact Terminology Parity
+- **Forbidden**: Introducing historical names, ranks/titles, group labels, acts, ships, dates, or events not present in the section text:
+  - *Example Violation*: Introducing *George Grenville* or *la Ley del Azúcar (Sugar Act)* into Section 1.1 (pages 178–179). In the National Geographic curriculum, Section 1.1 covers only the Proclamation of 1763, the Quartering Act, and the Covenant Chain; Grenville and the Sugar Act are introduced in Section 1.2 (pages 180–181).
+  - *Example Violation*: Introducing *Captain John Parker* or *Minutemen* into Section 3.3 (pages 198–199). The textbook names **Major John Pitcairn** as the British officer and calls the colonial fighters **militiamen** / **militia** (never *Captain John Parker* and never *Minutemen* in Section 3.3).
+  - *Example Violation*: Asking about the ship *Liberty* in Section 2.1 when the text does not mention John Hancock or *Liberty*; naming the ship *Gaspee* in Section 2.3 when the text only says "a British ship"; introducing the *Coercive/Intolerable Acts* in Section 2.3 before Section 3.1; introducing the *Olive Branch Petition* in Section 4.1 before Section 4.3; naming *Henry Knox* or *Dorchester Heights* in Sections 4.2–4.3 when the text does not name them.
+- **Exact Names, Titles, Group Labels, and Subheadings Rule**:
+  - Every person's **name and rank/title** (e.g., *Major John Pitcairn*, *Colonel William Prescott*, *General Thomas Gage*, *Captain Thomas Preston*) must match the exact figure and title printed in that section's textbook markdown.
+  - Every **group label** (e.g., *militiamen* vs. *minutemen*, *redcoats* vs. *British forces*) must match the exact term used in that specific section—never substitute a synonym from outside knowledge or another section.
+  - Every **subheading title** in a knowledge base entry must match an actual `####` subheading printed in that section's textbook markdown.
 - **Rule**: If a detail is omitted from the textbook passage, it **must not** appear in student prompts, questions, required answers, or visual previews. Always use the phrasing and terminology present in the student's text.
 
 ### 1.2 Minor Inferencing Standard
@@ -38,7 +43,11 @@ Before releasing or exporting curriculum packages, run the automated verificatio
 ```powershell
 python scripts/verify_grounding.py
 ```
-This script audits every active section against a canonical chronological entity matrix to ensure no historical acts or figures leak into sections prior to their textbook introduction.
+This script programmatically audits **all 17 Chapter 5 sections** (knowledge base entries, canonical TWR stems, and generated EN/ES handouts across Central Idea, Dual Perspectives, and TWR strategies) directly against each section's textbook markdown file to verify:
+1. **Zero Prohibited Chronological/External Entities** across all sections.
+2. **Exact Titled Figures & Military/Historical Terminology Parity**: Every titled person (e.g., *Major John Pitcairn*, *Captain Thomas Preston*, *Colonel William Prescott*) and tracked group/historical term (e.g., *militiamen* vs. *minutemen*, *redcoats*, *North Bridge*, *Olive Branch*) used in a section's KB, TWR stems, or generated handouts must actually appear in that section's textbook markdown.
+3. **Exact Subheading Parity**: Every KB subheading title must match an actual heading in the section's textbook markdown.
+4. **Canonical Perspectives Schema**: Every section's `perspectives` block must define non-empty `side_a_label`, `side_a_point`, `side_b_label`, and `side_b_point` fields.
 
 ### 1.6 Grounding Verification Checklist
 Before finalizing student packet content or visual previews, run this 5-point verification:

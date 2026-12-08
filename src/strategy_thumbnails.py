@@ -4,6 +4,7 @@ Provides styled, compact graphical miniature mockups of each curriculum strategy
 for the all-in-one visual selection grid.
 """
 
+import re
 from typing import Dict, List, Any, Optional
 
 ALL_STRATEGY_TILES: List[Dict[str, Any]] = [
@@ -540,8 +541,6 @@ ALL_STRATEGY_TILES: List[Dict[str, Any]] = [
     },
 ]
 
-
-import re
 
 # Pre-clean all thumbnail HTML strings to prevent multiline indentation leaks in Markdown
 for _t in ALL_STRATEGY_TILES:
