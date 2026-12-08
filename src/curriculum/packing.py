@@ -4,6 +4,7 @@ Major-section 2-page spread auto-packing, compact block rendering, and cover pag
 
 from __future__ import annotations
 
+import copy
 import re
 from typing import Any, Dict, List, Tuple
 
@@ -24,6 +25,7 @@ from src.strategy_bank import CHAPTER_STANDARDS_MAP
 
 PACKED_PAGE_BUDGET_UNITS = 30.0
 LEFT_PAGE_HEADER_OVERHEAD_UNITS = 2.2
+MAX_BLOCKS_PER_PAGE = 4
 
 DEFAULT_SPREAD_STRATEGY_ROTATION: List[Tuple[str, str]] = [
     ("reading_organizer", "read_01_cause_effect"),
@@ -253,6 +255,96 @@ def build_major_section_spread_pages(
         spread_id=f"ch{chapter_num}_sec{major_key}",
         major_key=major_key,
     )
+
+
+def merge_tray_pages(
+    tray_pages: List[Dict[str, Any]],
+    source_idx: int,
+    target_idx: int,
+    max_blocks: int = MAX_BLOCKS_PER_PAGE,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Merges source_idx page blocks onto target_idx page and removes source_idx."""
+    n = len(tray_pages)
+    if not (0 <= source_idx < n) or not (0 <= target_idx < n) or source_idx == target_idx:
+        raise ValueError("Invalid page indices for merge.")
+
+    pages = copy.deepcopy(tray_pages)
+    target_page = pages[target_idx]
+    source_page = pages[source_idx]
+    target_blocks = get_page_blocks(target_page)
+    source_blocks = get_page_blocks(source_page)
+    if not target_blocks or not source_blocks:
+        raise ValueError("Cannot merge empty pages.")
+
+    combined_blocks = list(target_blocks) + list(source_blocks)
+    if len(combined_blocks) > max_blocks:
+        raise ValueError(f"Cannot merge: a single page can hold at most {max_blocks} sections.")
+
+    merged_page = {
+        "page_mode": "packed",
+        "spread_id": target_page.get("spread_id", ""),
+        "spread_side": target_page.get("spread_side", "left"),
+        "major_section": target_page.get("major_section")
+        or get_major_section_key(combined_blocks[0].get("section_meta", {})),
+        "blocks": combined_blocks,
+    }
+    pages[target_idx] = merged_page
+    pages.pop(source_idx)
+    new_target_idx = target_idx - 1 if source_idx < target_idx else target_idx
+    return pages, new_target_idx
+
+
+def reorder_tray_pages(
+    tray_pages: List[Dict[str, Any]],
+    source_idx: int,
+    insert_idx: int,
+) -> Tuple[List[Dict[str, Any]], int, bool]:
+    """Moves tray_pages[source_idx] to the gap index insert_idx (0..len). Returns (pages, new_idx, changed)."""
+    n = len(tray_pages)
+    if not (0 <= source_idx < n) or not (0 <= insert_idx <= n):
+        raise ValueError("Invalid page indices for reorder.")
+
+    pages = list(tray_pages)
+    dest_idx = insert_idx - 1 if insert_idx > source_idx else insert_idx
+    dest_idx = max(0, min(dest_idx, n - 1))
+    if dest_idx == source_idx:
+        return pages, source_idx, False
+
+    moved = pages.pop(source_idx)
+    pages.insert(dest_idx, moved)
+    return pages, dest_idx, True
+
+
+def split_block_to_standalone_page(
+    tray_pages: List[Dict[str, Any]],
+    page_idx: int,
+    block_idx: int,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Extracts block_idx from page_idx into a new standalone page inserted immediately after page_idx."""
+    n = len(tray_pages)
+    if not (0 <= page_idx < n):
+        raise ValueError("Invalid page index for split.")
+
+    pages = copy.deepcopy(tray_pages)
+    blocks = get_page_blocks(pages[page_idx])
+    if len(blocks) <= 1 or not (0 <= block_idx < len(blocks)):
+        raise ValueError("Cannot split: page must have at least 2 blocks and a valid block index.")
+
+    popped = blocks.pop(block_idx)
+    pages[page_idx]["blocks"] = blocks
+    if len(blocks) == 1 and not pages[page_idx].get("spread_id"):
+        pages[page_idx]["page_mode"] = "standalone"
+
+    new_page = {
+        "page_mode": "standalone",
+        "spread_id": "",
+        "spread_side": "left",
+        "major_section": get_major_section_key(popped.get("section_meta", {})),
+        "blocks": [popped],
+    }
+    new_page_idx = page_idx + 1
+    pages.insert(new_page_idx, new_page)
+    return pages, new_page_idx
 
 
 def _compact_markdown_for_packed_slot(md_body: str, blocks_on_page: int) -> str:

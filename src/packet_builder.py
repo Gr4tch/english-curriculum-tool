@@ -23,6 +23,7 @@ from src.curriculum.loader import (  # noqa: F401
 from src.curriculum.packing import (  # noqa: F401
     DEFAULT_SPREAD_STRATEGY_ROTATION,
     LEFT_PAGE_HEADER_OVERHEAD_UNITS,
+    MAX_BLOCKS_PER_PAGE,
     PACKED_PAGE_BUDGET_UNITS,
     auto_pack_major_section_spread,
     build_compact_subsection_block,
@@ -33,7 +34,10 @@ from src.curriculum.packing import (  # noqa: F401
     get_major_section_key,
     get_page_blocks,
     group_sections_by_major,
+    merge_tray_pages,
     render_front_cover_page,
+    reorder_tray_pages,
+    split_block_to_standalone_page,
 )
 from src.curriculum.registry import (  # noqa: F401
     get_all_registered_codes,

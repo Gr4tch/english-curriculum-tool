@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import re
+import copy
 from typing import Any, Dict, List, Optional
 
 import streamlit as st
@@ -15,6 +15,9 @@ from src.packet_builder import (
     get_major_section_key,
     get_page_blocks,
     group_sections_by_major,
+    merge_tray_pages,
+    reorder_tray_pages,
+    split_block_to_standalone_page,
 )
 from src.strategy_thumbnails import get_tile_by_code
 from src.ui.components import (
@@ -30,6 +33,7 @@ from src.ui.components import (
 from src.ui.data import DOI_PARAGRAPH_OPTIONS, load_section_markdown, resolve_file_path
 from src.ui.draft_controls import render_drafts_drawer
 from src.ui.state import clear_editor_widget_states, reset_chapter_state
+from src.ui.tray_component import render_interactive_page_tray
 
 
 def render_packet_builder_view(
@@ -229,6 +233,8 @@ def render_packet_builder_view(
 
     def _apply_packet_scope(scope_name: str, major_key_override: Optional[str] = None) -> None:
         clear_editor_widget_states()
+        st.session_state.pop("last_merge_undo", None)
+        st.session_state.pop("tray_merge_notice", None)
         st.session_state["pkt_scope_choice"] = scope_name
         st.session_state["pkt_has_manual_edits"] = False
         if scope_name == "Chapter Booklet (2-Page Spreads)":
@@ -345,7 +351,7 @@ def render_packet_builder_view(
     t_head_c1, t_head_c2 = st.columns([2.3, 1.7])
     with t_head_c1:
         st.markdown("#### Step 2: Arrange & Customize Pages")
-        st.caption("Select any page tile below to edit its subsection strategies, or click Preview Selected Page.")
+        st.caption("Click a page to edit, drag to reorder, or hold one page over another for ~1.5s to merge them onto one sheet.")
     with t_head_c2:
         if total_pages > 4:
             jp_prev, jp_sel, jp_next = st.columns([0.6, 2.2, 0.6])
@@ -366,7 +372,10 @@ def render_packet_builder_view(
                     blks = get_page_blocks(pg)
                     codes = ", ".join(str(b.get("section_meta", {}).get("section_code", "?")) for b in blks)
                     side_t = "Left" if pg.get("spread_side") == "left" else "Right"
-                    mode_t = f" ({side_t})" if pg.get("page_mode") == "packed" else ""
+                    if pg.get("page_mode") == "packed":
+                        mode_t = f" ({side_t})" if pg.get("spread_id") else " (Combined)"
+                    else:
+                        mode_t = ""
                     return f"Page {idx + 1}{mode_t}: Sec {codes}"
 
                 st.session_state["tray_jump_selector"] = active_idx
@@ -384,117 +393,139 @@ def render_packet_builder_view(
                     st.session_state["active_block_idx"] = 0
                     st.rerun()
 
-    tray_cols = st.columns(total_pages + 1 if total_pages > 0 else 1)
     preview_modal_target = None
+    tray_action = render_interactive_page_tray(
+        tray_pages=tray_pages,
+        active_idx=active_idx,
+        key="packet_page_tray",
+    )
 
-    for i, p in enumerate(tray_pages):
-        with tray_cols[i]:
-            is_active = (i == active_idx)
-            p_blocks = get_page_blocks(p)
-            n_blks = len(p_blocks)
-            p_mode = p.get("page_mode", "standalone")
-            p_side = p.get("spread_side", "left")
-            sec_codes_list = [str(b.get("section_meta", {}).get("section_code", "?")) for b in p_blocks]
-            codes_disp = ", ".join(sec_codes_list) if len(sec_codes_list) <= 3 else f"{sec_codes_list[0]}–{sec_codes_list[-1]}"
-            _, _, fill_pct = estimate_page_fill_pct(p)
-            fill_clamped = min(100, max(8, fill_pct))
-            fill_color = "#10b981" if fill_pct <= 92 else ("#f59e0b" if fill_pct <= 106 else "#ef4444")
+    if tray_action:
+        act_id = tray_action.get("id")
+        if act_id != st.session_state.get("_last_tray_action_id"):
+            st.session_state["_last_tray_action_id"] = act_id
+            act_type = tray_action.get("type")
 
-            side_pill = ("Left Pg" if p_side == "left" else "Right Pg") if p_mode == "packed" else "Standalone"
-            if is_active:
-                status_pill = '<span class="badge-pill" style="font-size: 0.65rem; padding: 2px 6px; background: #1e3a8a; color: #ffffff; font-weight: 700;">Editing</span>'
-            else:
-                status_pill = f'<span class="badge-pill badge-gray" style="font-size: 0.65rem; padding: 2px 6px;">{side_pill}</span>'
+            if act_type == "select":
+                sel_i = int(tray_action.get("idx", -1))
+                if 0 <= sel_i < len(tray_pages):
+                    if sel_i != active_idx:
+                        st.session_state["active_tray_idx"] = sel_i
+                        st.session_state["active_block_idx"] = 0
+                        st.rerun()
+                    else:
+                        preview_modal_target = (tray_pages[sel_i], sel_i + 1)
 
-            if n_blks == 1:
-                b0 = p_blocks[0]
-                t_match = get_tile_by_code(b0.get("strategy_code", ""))
-                clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", t_match["thumbnail_svg"].strip())) if t_match else ""
-                b0_name = t_match["name"] if t_match else b0.get("strategy_code", "").replace("_", " ").title()
-                scaf_tag = '<span class="badge-pill badge-scaf" style="font-size: 0.62rem; padding: 0px 4px; margin-left: 3px;">Scaf</span>' if b0.get("is_scaffolded") else ""
-                sub_line_html = f"{b0_name} {scaf_tag}"
-                mockup_inner_html = clean_thumb
-            else:
-                mini_cards = []
-                for b in p_blocks:
-                    bc = str(b.get("section_meta", {}).get("section_code", "?"))
-                    tm = get_tile_by_code(b.get("strategy_code", ""))
-                    bn = tm["name"] if tm else b.get("strategy_code", "").replace("_", " ").title()
-                    accent = "#d97706" if b.get("is_scaffolded") else "#1e3a8a"
-                    mini_cards.append(
-                        f'<div style="width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid {accent}; border-radius: 3px; padding: 3px 5px; box-sizing: border-box; text-align: left;">'
-                        f'<div style="font-size: 0.66rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sec {bc} &bull; {bn}</div>'
-                        f'<div style="height: 2px; background: #cbd5e1; border-radius: 1px; margin-top: 2px; width: 82%;"></div>'
-                        f"</div>"
-                    )
-                sub_line_html = f"{n_blks} Sections Stacked ({fill_pct}% fit)"
-                mockup_inner_html = f'<div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 3px;">{"".join(mini_cards)}</div>'
-
-            card_border = "border: 2.5px solid #1e3a8a; background: #f0f7ff;" if is_active else "border: 1.5px solid #cbd5e1; background: #ffffff;"
-            card_shadow = "box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);" if is_active else "box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-            header_pr = "26px" if len(tray_pages) > 1 else "0px"
-
-            render_clean_html(
-                f'<div class="tray-preview-card {"tray-preview-active" if is_active else ""}" style="{card_border} {card_shadow}">'
-                f'<div>'
-                f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; padding-right: {header_pr};">'
-                f'<span style="font-size: 0.84rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Pg {i + 1}: Sec {codes_disp}</span>'
-                f"{status_pill}"
-                f"</div>"
-                f'<div style="font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{sub_line_html}</div>'
-                f'<div class="tray-sheet-mockup">{mockup_inner_html}</div>'
-                f'<div style="width: 100%; height: 4px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 3px;">'
-                f'<div style="width: {fill_clamped}%; height: 100%; background: {fill_color};"></div>'
-                f"</div></div>"
-                f'<div style="font-size: 0.68rem; color: #64748b; text-align: center; margin-top: 0.2rem;">{"Currently editing" if is_active else "Click to edit page"}</div>'
-                f"</div>"
-            )
-
-            tile_acc_label = f"Page {i + 1}: Sec {codes_disp}"
-            if st.button(tile_acc_label, key=f"btn_tray_tile_{i}", use_container_width=True):
-                if i != active_idx:
-                    st.session_state["active_tray_idx"] = i
-                    st.session_state["active_block_idx"] = 0
-                    st.rerun()
-                else:
-                    preview_modal_target = (p, i + 1)
-
-            if len(tray_pages) > 1:
-                if st.button("X", key=f"btn_tray_del_{i}", help=f"Remove Page {i + 1} from packet"):
+            elif act_type == "delete":
+                del_i = int(tray_action.get("idx", -1))
+                if len(tray_pages) > 1 and 0 <= del_i < len(tray_pages):
                     clear_editor_widget_states()
                     st.session_state["pkt_has_manual_edits"] = True
-                    tray_pages.pop(i)
+                    st.session_state.pop("last_merge_undo", None)
+                    st.session_state.pop("tray_merge_notice", None)
+                    tray_pages.pop(del_i)
                     st.session_state["active_tray_idx"] = max(0, min(active_idx, len(tray_pages) - 1))
                     st.session_state["active_block_idx"] = 0
                     st.rerun()
 
-    with tray_cols[-1 if total_pages > 0 else 0]:
-        render_clean_html(
-            '<div class="tray-add-card">'
-            '<div style="font-size: 1.55rem; font-weight: 700; color: #1e3a8a; line-height: 1; margin-bottom: 0.35rem;">+</div>'
-            '<div style="font-size: 0.86rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Add Major Spread</div>'
-            '<div style="font-size: 0.72rem; color: #64748b; line-height: 1.35;">Append next 2-page major section spread</div>'
-            "</div>"
-        )
-        if st.button("+ Add Major Spread", key="btn_add_tray_page", use_container_width=True):
-            clear_editor_widget_states()
-            st.session_state["pkt_has_manual_edits"] = True
-            used_majors = {p.get("major_section") for p in tray_pages if p.get("major_section")}
-            next_mkey = next((k for k in major_keys_avail if k not in used_majors), major_keys_avail[0] if major_keys_avail else "1")
-            new_spread = _build_major_spread(next_mkey)
-            if new_spread:
-                base_sid = new_spread[0]["spread_id"]
-                existing_sids = {p.get("spread_id") for p in tray_pages}
-                suffix, final_sid = 2, base_sid
-                while final_sid in existing_sids:
-                    final_sid = f"{base_sid}_v{suffix}"
-                    suffix += 1
-                for sp in new_spread:
-                    sp["spread_id"] = final_sid
-                st.session_state["tray_pages"].extend(new_spread)
-                st.session_state["active_tray_idx"] = len(st.session_state["tray_pages"]) - len(new_spread)
-                st.session_state["active_block_idx"] = 0
-            st.rerun()
+            elif act_type == "add_spread":
+                clear_editor_widget_states()
+                st.session_state["pkt_has_manual_edits"] = True
+                st.session_state.pop("tray_merge_notice", None)
+                used_majors = {p.get("major_section") for p in tray_pages if p.get("major_section")}
+                next_mkey = next(
+                    (k for k in major_keys_avail if k not in used_majors),
+                    major_keys_avail[0] if major_keys_avail else "1",
+                )
+                new_spread = _build_major_spread(next_mkey)
+                if new_spread:
+                    base_sid = new_spread[0]["spread_id"]
+                    existing_sids = {p.get("spread_id") for p in tray_pages}
+                    suffix, final_sid = 2, base_sid
+                    while final_sid in existing_sids:
+                        final_sid = f"{base_sid}_v{suffix}"
+                        suffix += 1
+                    for sp in new_spread:
+                        sp["spread_id"] = final_sid
+                    st.session_state["tray_pages"].extend(new_spread)
+                    st.session_state["active_tray_idx"] = len(st.session_state["tray_pages"]) - len(new_spread)
+                    st.session_state["active_block_idx"] = 0
+                st.rerun()
+
+            elif act_type == "reorder":
+                src_i = int(tray_action.get("source_idx", -1))
+                ins_i = int(tray_action.get("insert_idx", -1))
+                try:
+                    reordered_pages, new_pos, changed = reorder_tray_pages(tray_pages, src_i, ins_i)
+                except ValueError:
+                    changed = False
+                    reordered_pages, new_pos = tray_pages, active_idx
+                if changed:
+                    clear_editor_widget_states()
+                    st.session_state["pkt_has_manual_edits"] = True
+                    st.session_state["tray_pages"] = reordered_pages
+                    st.session_state["active_tray_idx"] = new_pos
+                    st.session_state["active_block_idx"] = 0
+                    st.session_state.pop("last_merge_undo", None)
+                    st.session_state.pop("tray_merge_notice", None)
+                    st.rerun()
+
+            elif act_type == "merge":
+                src_i = int(tray_action.get("source_idx", -1))
+                tgt_i = int(tray_action.get("target_idx", -1))
+                undo_snapshot = {
+                    "tray_pages": copy.deepcopy(tray_pages),
+                    "active_tray_idx": active_idx,
+                    "active_block_idx": active_block_idx,
+                }
+                try:
+                    merged_pages, new_tgt_idx = merge_tray_pages(tray_pages, src_i, tgt_i)
+                except ValueError as merge_err:
+                    st.warning(str(merge_err))
+                else:
+                    clear_editor_widget_states()
+                    st.session_state["pkt_has_manual_edits"] = True
+                    st.session_state["tray_pages"] = merged_pages
+                    st.session_state["active_tray_idx"] = new_tgt_idx
+                    st.session_state["active_block_idx"] = 0
+                    st.session_state["last_merge_undo"] = undo_snapshot
+                    merged_blks = get_page_blocks(merged_pages[new_tgt_idx])
+                    merged_codes = ", ".join(
+                        str(b.get("section_meta", {}).get("section_code", "?")) for b in merged_blks
+                    )
+                    st.session_state["tray_merge_notice"] = (
+                        f"Merged Page {src_i + 1} into Page {new_tgt_idx + 1} "
+                        f"(Sec {merged_codes} - {len(merged_blks)} stacked blocks on 1 page)."
+                    )
+                    st.rerun()
+
+    merge_notice = st.session_state.get("tray_merge_notice")
+    if merge_notice:
+        mn_c1, mn_c2, mn_c3 = st.columns([3.4, 0.85, 0.65])
+        with mn_c1:
+            render_clean_html(
+                f'<div style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; '
+                f'border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.84rem; color: #1e3a8a; font-weight: 600;">'
+                f"{merge_notice}</div>"
+            )
+        with mn_c2:
+            if st.session_state.get("last_merge_undo") and st.button(
+                "Undo Merge",
+                key="btn_undo_tray_merge",
+                use_container_width=True,
+            ):
+                snap = st.session_state.pop("last_merge_undo")
+                st.session_state.pop("tray_merge_notice", None)
+                clear_editor_widget_states()
+                st.session_state["tray_pages"] = snap["tray_pages"]
+                st.session_state["active_tray_idx"] = snap["active_tray_idx"]
+                st.session_state["active_block_idx"] = snap["active_block_idx"]
+                st.rerun()
+        with mn_c3:
+            if st.button("Dismiss", key="btn_dismiss_merge_notice", use_container_width=True):
+                st.session_state.pop("tray_merge_notice", None)
+                st.session_state.pop("last_merge_undo", None)
+                st.rerun()
 
     add_bar_c1, add_bar_c2 = st.columns([2.6, 1.0])
     with add_bar_c1:
@@ -543,11 +574,17 @@ def render_packet_builder_view(
         _, _, cur_fill_pct = estimate_page_fill_pct(active_p)
 
         with st.container(border=True):
-            side_desc = (
-                "Left Page (with Name/Date Header)"
-                if (active_p.get("page_mode") == "packed" and cur_side == "left")
-                else ("Right Page (No Name Header)" if active_p.get("page_mode") == "packed" else "Standalone Full Page")
-            )
+            if active_p.get("page_mode") == "packed":
+                if active_p.get("spread_id"):
+                    side_desc = (
+                        "Left Page (with Name/Date Header)"
+                        if cur_side == "left"
+                        else "Right Page (No Name Header)"
+                    )
+                else:
+                    side_desc = "Combined Page (with Name/Date Header)"
+            else:
+                side_desc = "Standalone Full Page"
             fill_badge_bg = "#dcfce7" if cur_fill_pct <= 92 else ("#fef3c7" if cur_fill_pct <= 106 else "#fee2e2")
             fill_badge_fg = "#166534" if cur_fill_pct <= 92 else ("#92400e" if cur_fill_pct <= 106 else "#991b1b")
 
@@ -663,6 +700,23 @@ def render_packet_builder_view(
                                 st.session_state["active_tray_idx"] = partner_idx
                                 st.session_state["active_block_idx"] = len(partner_blks) - 1
                                 st.rerun()
+                    elif len(active_blocks) > 1:
+                        if st.button(
+                            f"Split Sec {cur_b_sec_code} to Own Page",
+                            key=f"btn_split_blk_{active_idx}_{active_block_idx}",
+                            use_container_width=True,
+                        ):
+                            clear_editor_widget_states()
+                            st.session_state["pkt_has_manual_edits"] = True
+                            st.session_state.pop("last_merge_undo", None)
+                            st.session_state.pop("tray_merge_notice", None)
+                            updated_pages, new_pg_idx = split_block_to_standalone_page(
+                                tray_pages, active_idx, active_block_idx
+                            )
+                            st.session_state["tray_pages"] = updated_pages
+                            st.session_state["active_tray_idx"] = new_pg_idx
+                            st.session_state["active_block_idx"] = 0
+                            st.rerun()
                 with mv_cols[1]:
                     if st.button("Move Up", key=f"btn_blk_up_{active_idx}_{active_block_idx}", disabled=(active_block_idx == 0), use_container_width=True):
                         clear_editor_widget_states()
@@ -682,6 +736,8 @@ def render_packet_builder_view(
                         clear_editor_widget_states()
                         st.session_state["pkt_has_manual_edits"] = True
                         active_blocks.pop(active_block_idx)
+                        if len(active_blocks) == 1 and not active_p.get("spread_id"):
+                            active_p["page_mode"] = "standalone"
                         st.session_state["active_block_idx"] = max(0, active_block_idx - 1)
                         st.rerun()
 

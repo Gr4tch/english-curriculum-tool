@@ -75,6 +75,8 @@ def reset_chapter_state(new_ch_num: int) -> None:
     st.session_state.pop("tray_chapter_num", None)
     st.session_state.pop("pending_scope_overwrite", None)
     st.session_state.pop("pending_ch_switch", None)
+    st.session_state.pop("last_merge_undo", None)
+    st.session_state.pop("tray_merge_notice", None)
     clear_editor_widget_states()
 
 
