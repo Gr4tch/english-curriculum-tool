@@ -50,6 +50,7 @@ def render_gallery_view(
         if st.button("<- Main Menu", use_container_width=True, key="btn_back_gallery"):
             st.session_state["nav_view"] = "home"
             st.session_state["gal_active_tile_code"] = None
+            st.session_state.pop("gal_added_flash", None)
             st.rerun()
 
     with nav_c2:
@@ -63,6 +64,7 @@ def render_gallery_view(
         )
         if gal_ch_num != st.session_state["selected_ch_num"]:
             st.session_state["selected_ch_num"] = gal_ch_num
+            st.rerun()
 
     gal_ch_sections = chapters_map[gal_ch_num]["sections"]
     with nav_c3:
@@ -186,6 +188,7 @@ def render_gallery_view(
         clicked = render_strategy_card_grid(filtered_tiles, active_code=None, key_prefix="gal_grid")
         if clicked:
             st.session_state["gal_active_tile_code"] = clicked
+            st.query_params["strategy"] = clicked
             st.rerun()
         return
 
@@ -200,14 +203,15 @@ def render_gallery_view(
             render_clean_html(
                 f"""
                 <div class="active-strategy-toolbar">
+                    <span style="font-size: 0.84rem; font-weight: 700; color: #166534; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;">{active_tile['name']}</span>
                     <span class="badge-pill" style="font-size: 0.68rem; padding: 0.12rem 0.42rem; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; margin: 0; white-space: nowrap; flex-shrink: 0;">{active_tile['category']}</span>
-                    <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{active_tile['name']}</span>
                 </div>
                 """
             )
         with t_sub2:
             if st.button("Change", key="btn_clear_active_tile", use_container_width=True, help="Choose another strategy layout"):
                 st.session_state["gal_active_tile_code"] = None
+                st.session_state.pop("gal_added_flash", None)
                 try:
                     del st.query_params["strategy"]
                 except Exception:
@@ -342,15 +346,18 @@ def render_gallery_view(
                 st.session_state["active_tray_idx"] = len(existing_tray) - 1
                 st.session_state["active_block_idx"] = 0
                 st.session_state["pkt_has_manual_edits"] = True
-                st.session_state["gal_added_flash"] = True
+                st.session_state["gal_added_flash"] = (gal_sec_code, active_tile["name"])
                 st.rerun()
 
-    if st.session_state.pop("gal_added_flash", False):
+    added_flash = st.session_state.get("gal_added_flash")
+    if added_flash:
+        flash_sec, flash_name = added_flash if isinstance(added_flash, tuple) else (gal_sec_code, active_tile["name"])
         fc1, fc2 = st.columns([3.0, 1.2])
         with fc1:
-            st.success(f"Added Sec. {gal_sec_code} ({active_tile['name']}) to Packet Builder.")
+            st.success(f"Added Sec. {flash_sec} ({flash_name}) to Packet Builder.")
         with fc2:
             if st.button("Open Packet Builder ->", key="btn_jump_to_pkt_after_add", type="primary", use_container_width=True):
+                st.session_state.pop("gal_added_flash", None)
                 st.session_state["nav_view"] = "packet"
                 st.rerun()
 

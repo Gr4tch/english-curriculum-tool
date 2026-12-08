@@ -33,3 +33,22 @@ def test_init_navigation_ignores_invalid_chapter_and_auth_ok():
     state.init_navigation_and_query_params(chapters_map, [5])
     assert st.session_state["selected_ch_num"] == 5
     assert st.session_state.get("authenticated", False) is False
+
+
+def test_strategy_gallery_category_filters_and_thumbnail_keys():
+    from src.strategy_thumbnails import ALL_STRATEGY_TILES
+    from src.ui.components import (
+        STRATEGY_CATEGORY_FILTER_OPTIONS,
+        TILE_CAT_TO_STRATEGY_TYPE,
+        filter_strategy_tiles_by_category,
+    )
+
+    for tile in ALL_STRATEGY_TILES:
+        assert tile.get("thumbnail_svg"), f"Tile {tile.get('code')} missing thumbnail_svg"
+        assert tile["category"] in TILE_CAT_TO_STRATEGY_TYPE, (
+            f"Tile category '{tile['category']}' missing from TILE_CAT_TO_STRATEGY_TYPE"
+        )
+
+    for opt in STRATEGY_CATEGORY_FILTER_OPTIONS:
+        filtered = filter_strategy_tiles_by_category(opt)
+        assert len(filtered) > 0, f"Category filter '{opt}' returned zero strategy tiles"

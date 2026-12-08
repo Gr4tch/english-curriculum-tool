@@ -816,7 +816,7 @@ def render_packet_builder_view(
                 render_packet_strategy_gallery(
                     tiles_list=pkt_filtered_tiles,
                     active_code=sel_strat,
-                    key_prefix="pkt",
+                    key_prefix=f"pkt_{active_idx}_{active_block_idx}",
                     on_select_fn=_on_apply_block_strategy,
                 )
 

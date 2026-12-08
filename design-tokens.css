@@ -935,12 +935,626 @@ body {
 
 /* === STREAMLIT RUNTIME OVERRIDES === */
 
+/* Hide Streamlit header, deploy button, toolbar, and hamburger menu */
+header,
+header[data-testid="stHeader"],
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+.stAppToolbar,
+.stAppDeployButton,
+[data-testid="stAppDeployButton"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+}
+#MainMenu {
+  visibility: hidden !important;
+}
+footer {
+  visibility: hidden !important;
+}
+[data-testid="stSidebar"] {
+  display: none !important;
+}
+.block-container {
+  padding-top: 1.0rem !important;
+  padding-bottom: 2.5rem !important;
+  padding-left: clamp(1.25rem, 3vw, 3.0rem) !important;
+  padding-right: clamp(1.25rem, 3vw, 3.0rem) !important;
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+}
+
+/* Compact Top Bar & Strategy Toolbar Alignment */
+div[data-testid="stHorizontalBlock"]:has(div[class*="lang_toggle"]),
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_clear_active_tile"]) {
+  gap: 0.45rem !important;
+  align-items: center !important;
+}
+
+.active-strategy-toolbar {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.40rem;
+  height: 38px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Compact Top Bar Buttons & Language Radio Controls */
+div[class*="st-key-top_logout_btn"] button,
+div[class*="st-key-packet_logout_btn"] button,
+div[class*="st-key-packet_export_logout_btn"] button,
+div[class*="st-key-gal_logout_btn"] button,
+div[class*="st-key-btn_back_packet"] button,
+div[class*="st-key-btn_back_packet_export"] button,
+div[class*="st-key-btn_back_gallery"] button,
+div[class*="st-key-btn_clear_active_tile"] button {
+  padding-left: 0.50rem !important;
+  padding-right: 0.50rem !important;
+  white-space: nowrap !important;
+  min-height: 38px !important;
+  height: 38px !important;
+}
+div[class*="st-key-top_logout_btn"] button p,
+div[class*="st-key-packet_logout_btn"] button p,
+div[class*="st-key-packet_export_logout_btn"] button p,
+div[class*="st-key-gal_logout_btn"] button p,
+div[class*="st-key-btn_back_packet"] button p,
+div[class*="st-key-btn_back_packet_export"] button p,
+div[class*="st-key-btn_back_gallery"] button p,
+div[class*="st-key-btn_clear_active_tile"] button p {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 0.84rem !important;
+}
+div[class*="st-key-gal_scaf_toggle"] label p,
+div[class*="st-key-gal_half_sheet_toggle"] label p {
+  white-space: nowrap !important;
+  font-size: 0.84rem !important;
+}
+div[class*="lang_toggle"] div[data-testid="stRadio"] div[role="radiogroup"],
+div[class*="lang_radio"] div[data-testid="stRadio"] div[role="radiogroup"] {
+  flex-wrap: nowrap !important;
+  gap: 0.45rem !important;
+}
+div[class*="lang_toggle"] div[data-testid="stRadio"] label[data-baseweb="radio"],
+div[class*="lang_radio"] div[data-testid="stRadio"] label[data-baseweb="radio"] {
+  margin-right: 0 !important;
+  white-space: nowrap !important;
+}
+div[class*="lang_toggle"] div[data-testid="stRadio"] p,
+div[class*="lang_radio"] div[data-testid="stRadio"] p {
+  white-space: nowrap !important;
+  font-size: 0.84rem !important;
+}
+
+/* Action Buttons */
+div.stDownloadButton > button:not([kind="primary"]),
+div.stDownloadButton > button:first-child:not([kind="primary"]) {
+  background-color: #f8fafc !important;
+  color: #1e3a8a !important;
+  border: 2px solid #1e3a8a !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  padding: 0.55rem 0.65rem !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.08) !important;
+  transition: all 0.15s ease-in-out !important;
+  cursor: pointer !important;
+}
+div.stDownloadButton > button p {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 0.85rem !important;
+}
+div.stDownloadButton > button:not([kind="primary"]):hover {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 8px rgba(30, 58, 138, 0.22) !important;
+  transform: translateY(-1px) !important;
+}
+div.stDownloadButton > button:not([kind="primary"]):hover p {
+  color: #ffffff !important;
+}
+div.stDownloadButton > button[kind="primary"],
+div.stDownloadButton > button[data-testid="baseButton-primary"],
+div.stDownloadButton > button[data-testid="stBaseButton-primary"] {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 2px solid #172554 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  padding: 0.55rem 0.65rem !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2) !important;
+  transition: all 0.15s ease-in-out !important;
+  cursor: pointer !important;
+}
+div.stDownloadButton > button[kind="primary"]:hover {
+  background-color: #172554 !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 8px rgba(30, 58, 138, 0.38) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Google Drive & General Primary Action Buttons */
+button[aria-label*="Google Drive"],
+button[aria-label*="google drive"],
+.gdrive-action-btn button {
+  background-color: #1e40af !important;
+  color: #ffffff !important;
+  border: 1.5px solid #1d4ed8 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.90rem !important;
+  padding: 0.6rem 1rem !important;
+  box-shadow: 0 2px 4px rgba(30, 64, 175, 0.2) !important;
+  transition: all 0.15s ease-in-out !important;
+  cursor: pointer !important;
+}
+button[aria-label*="Google Drive"]:hover,
+button[aria-label*="google drive"]:hover,
+.gdrive-action-btn button:hover {
+  background-color: #1e3a8a !important;
+  border-color: #172554 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 8px rgba(30, 64, 175, 0.35) !important;
+  transform: translateY(-1px) !important;
+}
+div.stButton > button[kind="primary"]:not([aria-label*="Google Drive"]),
+div.stButton > button[data-testid="baseButton-primary"]:not([aria-label*="Google Drive"]),
+div.stButton > button[data-testid="stBaseButton-primary"]:not([aria-label*="Google Drive"]),
+button[kind="primary"]:not([aria-label*="Google Drive"]) {
+  background-color: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 2px solid #172554 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.90rem !important;
+  padding: 0.6rem 1rem !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2) !important;
+  transition: all 0.15s ease-in-out !important;
+  cursor: pointer !important;
+}
+div.stButton > button[kind="primary"]:not([aria-label*="Google Drive"]):hover,
+button[kind="primary"]:not([aria-label*="Google Drive"]):hover {
+  background-color: #172554 !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 8px rgba(30, 58, 138, 0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  margin-bottom: 0.85rem !important;
+}
+div[data-testid="stExpander"] details summary {
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  font-size: 0.94rem !important;
+  padding: 0.65rem 0.85rem !important;
+  background-color: #f8fafc !important;
+}
+div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] {
+  background-color: #ffffff !important;
+  padding: 1rem !important;
+}
+div[data-testid="stExpander"] p,
+div[data-testid="stExpander"] span,
+div[data-testid="stExpander"] label,
+div[data-testid="stExpander"] li {
+  color: #1e293b !important;
+}
+
+/* Selectbox Dropdowns */
+div[data-testid="stSelectbox"] div[role="group"],
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+  border: 1.5px solid #94a3b8 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  transition: all 0.15s ease-in-out !important;
+}
+div[data-testid="stSelectbox"] div[role="group"]:hover,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
+  border-color: #1e3a8a !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.12) !important;
+}
+div[data-testid="stSelectbox"] div[role="group"]:focus-within,
+div[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+  border-color: #1e3a8a !important;
+  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.20) !important;
+}
+
+/* Popover Buttons */
+div[data-testid="stPopover"] > button {
+  border: 1.5px solid #94a3b8 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+  transition: all 0.15s ease-in-out !important;
+  white-space: nowrap !important;
+  padding: 0 6px !important;
+  overflow: hidden !important;
+}
+div[data-testid="stPopover"] > button:hover {
+  border-color: #1e3a8a !important;
+  box-shadow: 0 2px 4px rgba(30, 58, 138, 0.12) !important;
+  color: #1e3a8a !important;
+}
+div[data-testid="stPopover"] > button p {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  margin: 0 !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+}
+div[data-testid="stPopoverBody"] {
+  padding: 1rem !important;
+  max-width: 460px !important;
+}
+div[data-testid="stPopoverBody"] div[data-testid="stCheckbox"] {
+  padding: 0.30rem 0.50rem !important;
+  border-radius: 6px !important;
+  transition: background-color 0.15s ease !important;
+}
+div[data-testid="stPopoverBody"] div[data-testid="stCheckbox"]:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* MultiSelect Pill Chips */
+div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+  border: 1.5px solid #94a3b8 !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+div[data-testid="stMultiSelect"] div[data-baseweb="tag"] {
+  background-color: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 6px !important;
+  color: #1e40af !important;
+  font-weight: 600 !important;
+  font-size: 0.80rem !important;
+  padding: 2px 6px !important;
+}
+div[data-testid="stMultiSelect"] div[data-baseweb="tag"] span {
+  color: #1e40af !important;
+}
+div[data-testid="stMultiSelect"] div[data-baseweb="tag"] svg {
+  fill: #1e40af !important;
+}
+
+/* Strategy Gallery Tiles: Interactive Card & Hover Zoom */
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) {
+  position: relative !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]):hover {
+  transform: translateY(-4px) scale(1.025) !important;
+  z-index: 20 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) div.strategy-tile-card {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]):hover div.strategy-tile-card {
+  border-color: #1e3a8a !important;
+  box-shadow: 0 12px 28px -4px rgba(30, 58, 138, 0.16), 0 6px 12px -4px rgba(15, 23, 42, 0.08) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]):active {
+  transform: translateY(-1px) scale(0.99) !important;
+}
+.pkt-tile-thumb {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.3rem;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pkt-tile-thumb > div {
+  width: 100%;
+}
+.pkt-tile-thumb svg {
+  max-height: 74px !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* Full Tile & Hero Card Invisible Button Overlay */
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) div[class*="st-key-btn_tile_"],
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]) div[class*="st-key-btn_hero_"] {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) div[class*="st-key-btn_tile_"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tile_"]) div[class*="st-key-btn_tile_"] div.stButton button,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]) div[class*="st-key-btn_hero_"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]) div[class*="st-key-btn_hero_"] div.stButton button {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Hero Pathway Cards Column Hover */
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]) {
+  position: relative !important;
+  cursor: pointer !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]):hover {
+  transform: translateY(-4px) scale(1.015) !important;
+  z-index: 10 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]):hover .hero-card {
+  box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.12), 0 6px 12px -4px rgba(15, 23, 42, 0.06) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]):hover .hero-blue {
+  border-color: #93c5fd !important;
+  border-top: 6px solid #1d4ed8 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_hero_"]):hover .hero-indigo {
+  border-color: #c7d2fe !important;
+  border-top: 6px solid #4f46e5 !important;
+}
+
+/* Dynamic Page Tray Horizontal Scrolling Container */
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_tray_tile_"]) {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  padding: 0.6rem 0.4rem 1.1rem 0.4rem !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #3b82f6 #f1f5f9 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_tray_tile_"])::-webkit-scrollbar {
+  height: 10px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_tray_tile_"])::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 6px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_tray_tile_"])::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 6px !important;
+  border: 2px solid #f1f5f9 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_tray_tile_"])::-webkit-scrollbar-thumb:hover {
+  background: #1e3a8a !important;
+}
+
+/* Fixed Card Dimensions for Tray Tiles */
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]),
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]) {
+  flex: 0 0 185px !important;
+  min-width: 185px !important;
+  max-width: 185px !important;
+  width: 185px !important;
+  position: relative !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]):hover,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]):hover {
+  transform: translateY(-4px) scale(1.025) !important;
+  z-index: 15 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]):hover .tray-preview-card {
+  border-color: #1e3a8a !important;
+  box-shadow: 0 12px 28px -4px rgba(30, 58, 138, 0.16), 0 6px 12px -4px rgba(15, 23, 42, 0.08) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]):active .tray-preview-card,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]):active .tray-add-card {
+  transform: translateY(-1px) scale(0.99) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]) div[class*="st-key-btn_tray_tile_"],
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]) div[class*="st-key-btn_add_tray_page"] {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]) div[class*="st-key-btn_tray_tile_"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]) div[class*="st-key-btn_tray_tile_"] div.stButton button,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]) div[class*="st-key-btn_add_tray_page"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]) div[class*="st-key-btn_add_tray_page"] div.stButton button {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_del_"]) div[class*="st-key-btn_tray_del_"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 10px !important;
+  z-index: 25 !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_del_"]) div[class*="st-key-btn_tray_del_"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_del_"]) div[class*="st-key-btn_tray_del_"] div.stButton button {
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.70rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #64748b !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  opacity: 1 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_del_"]) div[class*="st-key-btn_tray_del_"] div.stButton button:hover {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #b91c1c !important;
+  transform: scale(1.15) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_tray_tile_"]):hover .tray-sheet-mockup {
+  transform: scale(1.03) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_add_tray_page"]):hover .tray-add-card {
+  border-color: #1e3a8a !important;
+  background: #eff6ff !important;
+}
+
+/* Horizontal Page Inspector Navigation */
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"]) {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  padding: 0.35rem 0.25rem 0.75rem 0.25rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #3b82f6 #f1f5f9 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar {
+  height: 8px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-radius: 6px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-thumb {
+  background: #cbd5e1 !important;
+  border-radius: 6px !important;
+  border: 1px solid #f1f5f9 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-btn_insp_page_"])::-webkit-scrollbar-thumb:hover {
+  background: #1e3a8a !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]) {
+  flex: 0 0 158px !important;
+  min-width: 158px !important;
+  max-width: 158px !important;
+  width: 158px !important;
+  position: relative !important;
+  cursor: pointer !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]) div[class*="st-key-btn_insp_page_"] {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 10 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]) div[class*="st-key-btn_insp_page_"] div.stButton,
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]) div[class*="st-key-btn_insp_page_"] div.stButton button {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+div[data-testid="stColumn"]:has(div[class*="st-key-btn_insp_page_"]):hover .inspector-tile-inactive {
+  border-color: #1e3a8a !important;
+  background: #f8fafc !important;
+  transform: translateY(-2px);
+}
+div[class*="st-key-btn_prev_page"] div.stButton button,
+div[class*="st-key-btn_next_page"] div.stButton button {
+  height: 38px !important;
+  min-height: 38px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  white-space: nowrap !important;
+}
+div[class*="st-key-btn_prev_page"] div.stButton button:hover,
+div[class*="st-key-btn_next_page"] div.stButton button:hover {
+  background: #e2e8f0 !important;
+  border-color: #1e3a8a !important;
+  color: #1e3a8a !important;
+}
+
 /* Keyboard Accessibility: visible focus ring on card containers when overlay button is focused */
 div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.hero-card),
-div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.tile-card),
-div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.tray-card),
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.strategy-tile-card),
+div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.tray-preview-card),
 div[data-testid="stVerticalBlock"]:has(button:focus-visible) > div:has(.inspector-tile) {
-    outline: 3px solid #2563eb !important;
-    outline-offset: 2px !important;
-    border-radius: 10px !important;
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px !important;
+  border-radius: 10px !important;
 }

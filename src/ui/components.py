@@ -19,9 +19,11 @@ from src.ui.state import LANG_WIDGET_KEYS
 logger = logging.getLogger(__name__)
 
 TILE_CAT_TO_STRATEGY_TYPE = {
-    "Reading Organizer": "reading_organizer",
     "Central Idea": "central_idea",
     "Anti-Copycat": "anti_copycat",
+    "Active Reading": "reading_organizer",
+    "Reading Organizer": "reading_organizer",
+    "The Writing Revolution": "twr",
     "Writing (TWR)": "twr",
     "Critical Thinking": "critical_thinking",
     "Vocabulary": "vocab",
@@ -52,11 +54,11 @@ def filter_strategy_tiles_by_category(cat_choice: str) -> List[Dict[str, Any]]:
     if "Central Idea" in cat_choice:
         return [t for t in ALL_STRATEGY_TILES if t["category"] in ("Central Idea", "Anti-Copycat")]
     if "Reading" in cat_choice:
-        return [t for t in ALL_STRATEGY_TILES if t["category"] == "Reading Organizer"]
+        return [t for t in ALL_STRATEGY_TILES if t["category"] in ("Active Reading", "Reading Organizer")]
     if "Critical Thinking" in cat_choice:
         return [t for t in ALL_STRATEGY_TILES if t["category"] == "Critical Thinking"]
     if "Writing" in cat_choice:
-        return [t for t in ALL_STRATEGY_TILES if t["category"] == "Writing (TWR)"]
+        return [t for t in ALL_STRATEGY_TILES if t["category"] in ("The Writing Revolution", "Writing (TWR)")]
     if "Vocab" in cat_choice:
         return [t for t in ALL_STRATEGY_TILES if t["category"] in ("Vocabulary", "Assessment")]
     return ALL_STRATEGY_TILES
@@ -116,7 +118,7 @@ def render_strategy_card_grid(
     active_code: Optional[str],
     key_prefix: str,
 ) -> Optional[str]:
-    """Renders a 3-column interactive card grid and returns the clicked strategy code (if any)."""
+    """Renders a 3-column interactive card grid with full-card invisible click overlays."""
     clicked_code: Optional[str] = None
     grid_cols_per_row = 3
     for row_start in range(0, len(tiles_list), grid_cols_per_row):
@@ -125,33 +127,41 @@ def render_strategy_card_grid(
         for col_idx, tile in enumerate(row_tiles):
             with cols[col_idx]:
                 is_sel = (active_code == tile["code"])
-                sel_cls = "tile-card-selected" if is_sel else ""
-                selected_pill = (
-                    '<span class="badge-pill" style="background: #1e3a8a; color: #ffffff; font-size: 0.70rem; padding: 0.12rem 0.50rem;">Selected</span>'
-                    if is_sel else ""
+                border_style = (
+                    "border: 2.5px solid #1e3a8a; background: #f0f7ff;"
+                    if is_sel
+                    else "border: 1.5px solid #cbd5e1; background: #ffffff;"
                 )
-                render_clean_html(
-                    f"""
-                    <div class="tile-card {sel_cls}">
-                        <div>
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
-                                <span class="badge-pill" style="font-size: 0.72rem; padding: 0.15rem 0.5rem;">{tile["category"]}</span>
-                                {selected_pill}
-                            </div>
-                            <div style="font-size: 0.96rem; font-weight: 700; color: #0f172a; margin-bottom: 0.2rem; line-height: 1.25;">
-                                {tile["name"]}
-                            </div>
-                            <div style="font-size: 0.78rem; color: #475569; margin-bottom: 0.6rem; line-height: 1.35;">
-                                {tile["best_for"]}
-                            </div>
-                        </div>
-                        <div class="tile-preview-box">
-                            {tile["preview_html"]}
-                        </div>
-                    </div>
-                    """
+                sel_badge_html = (
+                    '<span style="font-size: 0.72rem; font-weight: 700; color: #1e3a8a;">Active</span>'
+                    if is_sel
+                    else ""
                 )
-                if st.button(f"Select {tile['name']}", key=f"{key_prefix}_{tile['code']}", use_container_width=True):
+                raw_thumb = tile.get("thumbnail_svg", "")
+                clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", raw_thumb.strip()))
+                subtitle = tile.get("subtitle", "")
+                card_html = (
+                    f'<div class="strategy-tile-card{" strategy-tile-active" if is_sel else ""}" '
+                    f'style="{border_style} border-radius: 10px; padding: 0.75rem; margin-bottom: 0.85rem; min-height: 255px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">'
+                    f'<div>'
+                    f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">'
+                    f'<span class="badge-pill" style="font-size: 0.72rem; padding: 0.15rem 0.5rem;">{tile["category"]}</span>'
+                    f"{sel_badge_html}"
+                    f"</div>"
+                    f'<div style="font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 0.2rem;">{tile["name"]}</div>'
+                    f'<div style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.5rem;">{subtitle}</div>'
+                    f'<div style="margin-bottom: 0.5rem;">{clean_thumb}</div>'
+                    f"</div>"
+                    f'<div style="font-size: 0.76rem; color: #334155; margin-top: 0.35rem; line-height: 1.35;"><b>Target:</b> {tile["best_for"]}</div>'
+                    f"</div>"
+                )
+                render_clean_html(card_html)
+                btn_acc_label = f"{tile['name']} - Active" if is_sel else f"Select {tile['name']}"
+                if st.button(
+                    btn_acc_label,
+                    key=f"btn_tile_{key_prefix}_{tile['code']}",
+                    use_container_width=True,
+                ):
                     clicked_code = tile["code"]
     return clicked_code
 
@@ -171,33 +181,38 @@ def render_packet_strategy_gallery(
         for col_idx, tile in enumerate(row_tiles):
             with cols[col_idx]:
                 is_sel = (active_code == tile["code"])
-                sel_cls = "tile-card-selected" if is_sel else ""
-                selected_pill = (
-                    '<span class="badge-pill" style="background: #1e3a8a; color: #ffffff; font-size: 0.64rem; padding: 0.08rem 0.40rem; margin: 0; white-space: nowrap;">Active</span>'
-                    if is_sel else ""
+                border_style = (
+                    "border: 2.5px solid #1e3a8a; background: #eff6ff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.14);"
+                    if is_sel
+                    else "border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04);"
                 )
-                render_clean_html(
-                    f"""
-                    <div class="tile-card tile-card-compact {sel_cls}">
-                        <div style="width: 100%; min-width: 0;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; margin-bottom: 0.25rem; min-height: 20px;">
-                                <span class="badge-pill" style="font-size: 0.66rem; padding: 0.1rem 0.42rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 125px;">{tile["category"]}</span>
-                                {selected_pill}
-                            </div>
-                            <div style="font-size: 0.85rem; font-weight: 700; color: #0f172a; margin-bottom: 0.15rem; line-height: 1.25;">
-                                {tile["name"]}
-                            </div>
-                            <div style="font-size: 0.72rem; color: #475569; margin-bottom: 0.45rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                {tile["best_for"]}
-                            </div>
-                        </div>
-                        <div class="tile-preview-box">
-                            {tile["preview_html"]}
-                        </div>
-                    </div>
-                    """
+                sel_badge_html = (
+                    '<span style="font-size: 0.66rem; font-weight: 700; color: #ffffff; background: #1e3a8a; padding: 1px 7px; border-radius: 999px; white-space: nowrap;">Active</span>'
+                    if is_sel
+                    else ""
                 )
-                if st.button(f"Apply {tile['name']}", key=f"{key_prefix}_{tile['code']}", use_container_width=True):
+                raw_thumb = tile.get("thumbnail_svg", "")
+                clean_thumb = re.sub(r">\s*\n\s*<", "><", re.sub(r"\n\s*", " ", raw_thumb.strip()))
+                card_html = (
+                    f'<div class="strategy-tile-card{" strategy-tile-active" if is_sel else ""}" '
+                    f'style="{border_style} border-radius: 9px; padding: 0.55rem 0.6rem; margin-bottom: 0.6rem; min-height: 158px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">'
+                    f"<div>"
+                    f'<div style="display: flex; justify-content: space-between; align-items: center; gap: 0.25rem; margin-bottom: 0.3rem;">'
+                    f'<span class="badge-pill" style="font-size: 0.66rem; padding: 0.1rem 0.42rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 125px;">{tile["category"]}</span>'
+                    f"{sel_badge_html}"
+                    f"</div>"
+                    f'<div style="font-size: 0.84rem; font-weight: 700; color: {"#1e3a8a" if is_sel else "#0f172a"}; margin-bottom: 0.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{tile["name"]}</div>'
+                    f"</div>"
+                    f'<div class="pkt-tile-thumb">{clean_thumb}</div>'
+                    f"</div>"
+                )
+                render_clean_html(card_html)
+                btn_acc_label = f"{tile['name']} - Selected" if is_sel else f"Select {tile['name']}"
+                if st.button(
+                    btn_acc_label,
+                    key=f"btn_tile_{key_prefix}_{tile['code']}",
+                    use_container_width=True,
+                ):
                     strat_type = TILE_CAT_TO_STRATEGY_TYPE.get(tile["category"], "central_idea")
                     if on_select_fn is not None:
                         on_select_fn(tile["code"], strat_type)
